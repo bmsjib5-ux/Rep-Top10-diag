@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-theme="light">
+<html lang="th" data-theme="light" data-ptype="opd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +27,14 @@
   --err: #ef6a6a; --err-bg: #3a1c1c;
   --shadow: 0 1px 2px rgba(0,0,0,.4);
 }
+/* สีประจำประเภทผู้ป่วย: ผู้ป่วยนอก = ฟ้า, ผู้ป่วยใน = ชมพู — พื้นหลังหน้า, หัวคอลัมน์ตาราง, แถวรวม, แถบหัวการ์ด
+   (สีข้อมูลปีเทียบ/ปีหลัก ส้ม/น้ำเงิน ไม่เปลี่ยน) · ตัวอักษรบนสีเหล่านี้ผ่าน 4.5:1 ทั้งสว่างและมืด */
+:root { --opd-c: #0a6aa8; --ipd-c: #b02a68; --tp: var(--opd-c); --tp-ink: #fff; --tp-head: #d3e8f7; --tp-line: #9ccbeb; --tp-soft: #eef6fc; }
+:root[data-ptype="opd"] { --bg: #e6f2fb; }
+:root[data-ptype="ipd"] { --bg: #fcebf2; --tp: var(--ipd-c); --tp-head: #f8d5e4; --tp-line: #eba3c3; --tp-soft: #fdf2f6; }
+:root[data-theme="dark"] { --opd-c: #6cb8f0; --ipd-c: #f282b5; --tp-ink: #0b1620; --tp-head: #173149; --tp-line: #2b5578; --tp-soft: #13212d; }
+:root[data-theme="dark"][data-ptype="opd"] { --bg: #0e1821; }
+:root[data-theme="dark"][data-ptype="ipd"] { --bg: #1d1118; --tp-ink: #2a0d1b; --tp-head: #43192e; --tp-line: #73304f; --tp-soft: #26161f; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
@@ -42,13 +50,15 @@ button, input, select { font: inherit; color: inherit; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* ---------- header ---------- */
-.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 3px solid var(--tp); }
 .top-in { max-width: 1560px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; flex: none; }
 .logo .ic { width: 22px; height: 22px; }
 .ttl { min-width: 0; flex: 1 1 260px; }
 .ttl h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
 .ttl p { margin: 0; color: var(--ink-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hosp { margin: 0 0 1px; font-size: 25px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.tbadge { display: inline-block; margin-left: 8px; padding: 1px 11px; border-radius: 999px; background: var(--tp); color: var(--tp-ink); font-size: 14px; font-weight: 700; vertical-align: 2px; white-space: nowrap; }
 .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); cursor: pointer; white-space: nowrap; }
 .btn:hover { background: var(--surface-2); }
 .btn:disabled { opacity: .5; cursor: default; }
@@ -71,6 +81,10 @@ main { max-width: 1560px; margin: 0 auto; padding: 14px 20px 40px; }
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
 .seg.big button { min-height: 40px; padding: 0 16px; font-size: 15.5px; }
+#segType button::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 0; background: var(--opd-c); }
+#segType button[data-v="ipd"]::before { background: var(--ipd-c); }
+#segType button[aria-pressed="true"] { background: var(--tp); color: var(--tp-ink); }
+#segType button[aria-pressed="true"]::before { background: var(--tp-ink); }
 select, input[type="number"], input[type="text"] { height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); }
 input[type="number"] { width: 84px; }
 .yrs { display: flex; align-items: center; gap: 8px; }
@@ -98,7 +112,7 @@ input[type="number"] { width: 84px; }
 /* ---------- ranked panels ---------- */
 .panels { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; transition: opacity .2s; }
 .busy .panels, .busy .kpis, .busy .tcard { opacity: .55; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--tp); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
 .ph { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .ph h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
 .ph .mut { font-size: 12.5px; }
@@ -134,15 +148,15 @@ caption .sw { margin-right: 8px; vertical-align: -1px; }
 caption .mut { font-weight: 400; font-size: 12.5px; margin-left: 8px; }
 td.gc { color: var(--ink-2); }
 td.gc.gmax { color: var(--ink); font-weight: 700; }
-.gc0 { border-left: 1px solid var(--line); }
+.gc0 { border-left: 1px solid var(--tp-line); }
 tbody tr.none { cursor: default; }
 tbody tr.none:hover { background: none; }
 tbody tr.none td.empty { text-align: center; white-space: normal; }
-tfoot td { padding: 8px 10px; text-align: right; white-space: nowrap; font-weight: 700; background: var(--surface-2); border-top: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
+tfoot td { padding: 8px 10px; text-align: right; white-space: nowrap; font-weight: 700; background: var(--tp-soft); border-top: 1px solid var(--tp-line); font-variant-numeric: tabular-nums; }
 tfoot td.l { text-align: left; }
-thead th { text-align: right; font-size: 12.5px; font-weight: 600; color: var(--ink-3); background: var(--surface-2); padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: bottom; }
+thead th { text-align: right; font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: var(--tp-head); padding: 7px 10px; border-bottom: 1px solid var(--tp-line); white-space: nowrap; vertical-align: bottom; }
 thead th.l { text-align: left; }
-thead th.grp { text-align: center; color: var(--ink-2); font-size: 13px; border-bottom: 1px solid var(--line-2); }
+thead th.grp { text-align: center; color: var(--ink); font-size: 13px; border-bottom: 1px solid var(--tp-line); }
 thead th.grp .sw { vertical-align: -1px; margin-right: 6px; }
 thead th:has(> button) { padding: 0; }
 th button { all: unset; box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: 4px; width: 100%; min-height: 34px; padding: 7px 10px; cursor: pointer; }
@@ -162,7 +176,7 @@ tbody tr:hover { background: var(--surface-2); }
 tbody tr:last-child td { border-bottom: 0; }
 .sepa { border-left: 1px solid var(--line); }
 .dim { color: var(--ink-3); }
-.foot { margin-top: 12px; color: var(--ink-3); font-size: 12.5px; display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.foot { margin-top: 12px; color: var(--ink-2); font-size: 12.5px; display: flex; gap: 6px 16px; flex-wrap: wrap; }
 
 /* ---------- dialogs ---------- */
 dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); width: min(940px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
@@ -208,6 +222,9 @@ summary { cursor: pointer; color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* แท่งกราฟและสีหัวตารางเป็นพื้นหลัง ไม่งั้นหายเมื่อไม่ติ๊ก "กราฟิกพื้นหลัง" */
+  .hosp { font-size: 17px; }
+  .tbadge { font-size: 10px; padding: 0 8px; }
   body { background: #fff; font-size: 11px; }
   .top { position: static; border: 0; }
   .acts, .filters, .prog, .alert, .pill, #btnTheme, .toast, .noprint { display: none !important; }
@@ -272,6 +289,7 @@ summary { cursor: pointer; color: var(--ink-2); }
   <div class="top-in">
     <div class="logo"><svg class="ic"><use href="#i-chart"/></svg></div>
     <div class="ttl">
+      <div class="hosp" id="hdrHosp" hidden></div>
       <h1 id="hdrTitle">20 อันดับโรค ค่าบริการรวมต่อปีสูงสุด</h1>
       <p id="hdrSub">HOSxP · เชื่อมต่อผ่าน BMS Session</p>
     </div>
@@ -1130,7 +1148,8 @@ function syncControls() {
   fillYears();
   const tw = o.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน';
   const mw = metricWord();
-  $('hdrTitle').textContent = `${TOP_N} อันดับโรค ${mw} · ${tw}`;
+  $('hdrTitle').innerHTML = `${TOP_N} อันดับโรค ${esc(mw)}<span class="vh"> · </span><span class="tbadge">${tw} ${o.type === 'opd' ? 'OPD' : 'IPD'}</span>`;
+  document.documentElement.dataset.ptype = o.type;          // สีประจำประเภท: ฟ้า = ผู้ป่วยนอก, ชมพู = ผู้ป่วยใน
   document.title = `${TOP_N} อันดับโรค ${mw} (${tw})`;
 }
 function fillYears() {
@@ -1587,7 +1606,8 @@ function saveGrp() {
 // ตั้งชื่อหน้าเป็นชื่อไฟล์ที่ต้องการ เพราะ Chrome/Edge ใช้ document.title เป็นชื่อไฟล์ PDF ตั้งต้น
 function exportPdf() {
   const v = state.view; if (!v) return;
-  const name = `${TOP_N} อันดับโรค ${metricWord()} ${v.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} ${yearLabel(v.A.yk, true)}-${v.B.yk.slice(2)}${state.demo ? ' (ข้อมูลจำลอง)' : ''}`;
+  const h = $('hdrHosp').hidden ? '' : $('hdrHosp').textContent.replace(/^โรงพยาบาล/, 'รพ.') + ' ';
+  const name = `${h}${TOP_N} อันดับโรค ${metricWord()} ${v.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} ${yearLabel(v.A.yk, true)}-${v.B.yk.slice(2)}${state.demo ? ' (ข้อมูลจำลอง)' : ''}`;
   const old = document.title;
   const t = $('toast');
   t.textContent = 'ในหน้าต่างพิมพ์ เลือกปลายทาง "บันทึกเป็น PDF" (Save as PDF) แล้วกดบันทึก';
@@ -1656,7 +1676,7 @@ async function connect(sid) {
   await probeSchema();
   loadNamesLs();
   if ($('dlgConn').open) $('dlgConn').close();
-  $('hdrSub').textContent = `${state.user.location || state.db} · ${state.db}`;
+  setHosp(hospName(state.user), `${hospCode(state.user) ? `รหัส ${hospCode(state.user)} · ` : ''}ฐาน ${state.db}`);
   setStatus('ok', `${state.engine} · ${state.db}`);
   load();
 }
@@ -1817,13 +1837,21 @@ function demoEnsure(type, yks) {
     state.per.set(pk, { by, tot: Math.round(tot * 0.82), approx: false });
   }));
 }
+// ชื่อ/รหัส รพ. จาก user_info ของ session (ห้าม query opdconfig — ถูกบล็อก) · location = ชื่อ รพ. ที่ผู้ใช้ล็อกอิน
+const hospName = u => str(u.hospital_name || u.hospitalname || u.hosp_name || u.location);
+const hospCode = u => str(u.hospital_code || u.hospitalcode || u.hoscode || u.hcode);
+function setHosp(name, sub) {
+  $('hdrHosp').textContent = name;
+  $('hdrHosp').hidden = !name;
+  $('hdrSub').textContent = sub;
+}
 function startDemo() {
   if (state.db !== 'demo') { state.mon.clear(); state.per.clear(); state.names.clear(); state.brkM.clear(); state.brkSeen.clear(); state.brkErr = ''; }
   state.demo = true; state.conn = null; state.db = 'demo'; state.engine = 'ข้อมูลจำลอง';
   gmapLoad();
   state.loadedAt = new Date();
   if ($('dlgConn').open) $('dlgConn').close();
-  $('hdrSub').textContent = 'ข้อมูลจำลอง — ไม่ได้เชื่อมต่อฐานข้อมูลจริง';
+  setHosp('โรงพยาบาลตัวอย่าง', 'ข้อมูลจำลอง — ไม่ได้เชื่อมต่อฐานข้อมูลจริง');
   setStatus('warn', 'ข้อมูลจำลอง');
   load();
 }
