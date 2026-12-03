@@ -192,6 +192,11 @@ dialog.sm { width: min(560px, calc(100vw - 24px)); }
 .fld input { width: 100%; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .err { color: var(--err); font-weight: 600; }
+/* ส่งออก Excel */
+.xg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 0; }
+.xg > .lb { flex: 0 0 100%; font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+#dlgXl .prog { margin: 4px 0 12px; }
+#dlgXl .prog progress { flex: 1 1 auto; }
 .dt { font-size: 14px; }
 .dt th, .dt td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dt th { background: var(--surface-2); color: var(--ink-3); font-weight: 600; font-size: 12.5px; }
@@ -283,6 +288,7 @@ summary { cursor: pointer; color: var(--ink-2); }
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-xl" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></symbol>
 </svg>
 
 <header class="top">
@@ -296,6 +302,7 @@ summary { cursor: pointer; color: var(--ink-2); }
     <span class="pill" id="statusPill" role="status"><span class="dot"></span><span id="statusText">ยังไม่ได้เชื่อมต่อ</span></span>
     <div class="acts row">
       <button class="btn" id="btnRefresh" type="button" title="ดึงข้อมูลชุดที่แสดงอยู่ใหม่จาก HOSxP (ไม่ใช้ข้อมูลที่จำไว้)"><svg class="ic"><use href="#i-refresh"/></svg>ดึงใหม่</button>
+      <button class="btn" id="btnXl" type="button" title="ส่งออกเป็นไฟล์ Excel แยกชีตตามปี — เลือกช่วงปีและประเภทผู้ป่วยได้"><svg class="ic"><use href="#i-xl"/></svg>Excel</button>
       <button class="btn" id="btnCsv" type="button" title="ส่งออกเป็นไฟล์ CSV (เปิดด้วย Excel)"><svg class="ic"><use href="#i-down"/></svg>CSV</button>
       <button class="btn" id="btnPdf" type="button" title="ส่งออกรายงานเป็น PDF (A4 แนวนอน) — ในหน้าต่างที่เปิดขึ้น เลือกปลายทาง &quot;บันทึกเป็น PDF&quot;"><svg class="ic"><use href="#i-pdf"/></svg>PDF</button>
       <button class="btn" id="btnPrint" type="button" title="พิมพ์รายงาน"><svg class="ic"><use href="#i-print"/></svg>พิมพ์</button>
@@ -411,6 +418,32 @@ summary { cursor: pointer; color: var(--ink-2); }
     <p id="detSub" class="mut"></p>
     <div id="detBody"></div>
   </div>
+</dialog>
+
+<!-- ส่งออก Excel: ชีตละ 1 ปีของแต่ละประเภท -->
+<dialog class="sm" id="dlgXl" aria-labelledby="xlTitle">
+  <form class="dlg" id="fXl">
+    <button class="btn icon x" type="button" data-close aria-label="ปิด"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h2 id="xlTitle"><svg class="ic"><use href="#i-xl"/></svg>ส่งออก Excel</h2>
+    <p>ชีตละ 1 ปีของแต่ละประเภท (เช่น opd 2569, opd 2568, ipd 2569) · จัดอันดับ ขั้นต่ำ และระดับรหัสตามที่ตั้งไว้บนหน้าจอ</p>
+    <div class="xg" role="group" aria-labelledby="xlYrLb">
+      <span class="lb" id="xlYrLb">ช่วงปี</span>
+      <label class="yrs">ตั้งแต่ <select id="xlFrom"></select></label>
+      <label class="yrs">ถึง <select id="xlTo"></select></label>
+    </div>
+    <div class="xg" role="group" aria-labelledby="xlTpLb">
+      <span class="lb" id="xlTpLb">ประเภทผู้ป่วย</span>
+      <label class="chk"><input type="checkbox" id="xlOpd"><span>ผู้ป่วยนอก (OPD)</span></label>
+      <label class="chk"><input type="checkbox" id="xlIpd"><span>ผู้ป่วยใน (IPD)</span></label>
+    </div>
+    <p class="mut" id="xlInfo" aria-live="polite"></p>
+    <div class="prog" id="xlProg" hidden><progress id="xlBar" max="1" value="0"></progress><span id="xlTxt"></span></div>
+    <p class="err" id="xlErr" role="alert" hidden></p>
+    <div class="row">
+      <button class="btn pri" type="submit" id="xlGo"><svg class="ic"><use href="#i-down"/></svg>ดาวน์โหลด Excel</button>
+      <button class="btn" type="button" id="xlStop" hidden>หยุด</button>
+    </div>
+  </form>
 </dialog>
 
 <script>
@@ -1602,17 +1635,27 @@ function saveGrp() {
 }
 
 // ============================================================ ส่งออก
+function saveBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 6000);
+}
+// ชื่อ รพ. สั้นสำหรับชื่อไฟล์ ("โรงพยาบาล…" → "รพ.…")
+const hospFile = () => $('hdrHosp').hidden ? '' : $('hdrHosp').textContent.replace(/^โรงพยาบาล/, 'รพ.') + ' ';
 // PDF: ใช้ตัวพิมพ์ของเบราว์เซอร์ (ภาษาไทยถูกต้องเสมอ ไม่ต้องโหลดไลบรารีจากอินเทอร์เน็ต)
 // ตั้งชื่อหน้าเป็นชื่อไฟล์ที่ต้องการ เพราะ Chrome/Edge ใช้ document.title เป็นชื่อไฟล์ PDF ตั้งต้น
 function exportPdf() {
   const v = state.view; if (!v) return;
-  const h = $('hdrHosp').hidden ? '' : $('hdrHosp').textContent.replace(/^โรงพยาบาล/, 'รพ.') + ' ';
-  const name = `${h}${TOP_N} อันดับโรค ${metricWord()} ${v.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} ${yearLabel(v.A.yk, true)}-${v.B.yk.slice(2)}${state.demo ? ' (ข้อมูลจำลอง)' : ''}`;
+  const name = `${hospFile()}${TOP_N} อันดับโรค ${metricWord()} ${v.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} ${yearLabel(v.A.yk, true)}-${v.B.yk.slice(2)}${state.demo ? ' (ข้อมูลจำลอง)' : ''}`;
   const old = document.title;
-  const t = $('toast');
-  t.textContent = 'ในหน้าต่างพิมพ์ เลือกปลายทาง "บันทึกเป็น PDF" (Save as PDF) แล้วกดบันทึก';
-  t.hidden = false;
-  clearTimeout(exportPdf.t); exportPdf.t = setTimeout(() => { t.hidden = true; }, 8000);
+  toast('ในหน้าต่างพิมพ์ เลือกปลายทาง "บันทึกเป็น PDF" (Save as PDF) แล้วกดบันทึก', 8000);
   const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
   window.addEventListener('afterprint', restore);
   document.title = name;
@@ -1638,12 +1681,254 @@ function exportCsv() {
   }));
   lines.push('', q(`${metricText(v)} · ขั้นต่ำ ${curMin()} ${unitN()}/ปี${state.opt.exZero ? ' · ไม่นับครั้งที่ค่าบริการ 0' : ''}${state.opt.exZ ? ' · ไม่รวมหมวด Z' : ''}${state.opt.grp === 'cat3' ? ' · หมวด 3 หลัก' : ''} · ${state.db}`));
   lines.push(q('เฉลี่ยแยกหมวด = opitemrece.sum_price จัดกลุ่มตามหมวด income ÷ จำนวน' + per));
-  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `top${TOP_N}-${v.type}-${v.A.yk}-${v.B.yk}-${state.opt.metric}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  saveBlob(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `top${TOP_N}-${v.type}-${v.A.yk}-${v.B.yk}-${state.opt.metric}.csv`);
+}
+
+// ==== XLSX START — เขียนไฟล์ Excel เอง ไม่พึ่งไลบรารี (ใช้ได้แม้เครื่องไม่มีอินเทอร์เน็ต)
+// .xlsx = zip (เก็บแบบไม่บีบอัด) ของไฟล์ XML ตามมาตรฐาน Office Open XML · ข้อความเก็บแบบ inlineStr (UTF-8)
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = [], now = new Date();
+  const dosT = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosD = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data), sz = data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(10, dosT, true); h.setUint16(12, dosD, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(12, dosT, true); c.setUint16(14, dosD, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cenSize = cen.reduce((t, x) => t + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cenSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xesc = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colL = i => { let s = ''; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+// สไตล์ (ลำดับใน cellXfs): 1/2 หัวรายงาน ฟ้า/ชมพู · 3/4 หัวคอลัมน์ ฟ้า/ชมพู · 5 ลำดับ (กลาง) · 6 ข้อความ · 7 จำนวนเต็ม · 8 เงิน 2 ตำแหน่ง · 9 หมายเหตุ
+const XL_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>
+<fonts count="3"><font><sz val="11"/><name val="Tahoma"/><family val="2"/></font><font><b/><sz val="12"/><name val="Tahoma"/><family val="2"/></font><font><i/><sz val="9"/><color rgb="FF595959"/><name val="Tahoma"/><family val="2"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFBDD7EE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8CBDD"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF595959"/></left><right style="thin"><color rgb="FF595959"/></right><top style="thin"><color rgb="FF595959"/></top><bottom style="thin"><color rgb="FF595959"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+// sheet: { name, kind: 'opd'|'ipd', title, head: [..], kinds: ['c'|'t'|'i'|'m', ..], widths: [..], rows: [[..]], notes: [..] }
+function xlSheet(sh, i) {
+  const ft = sh.kind === 'ipd' ? 1 : 0, n = sh.head.length;
+  const cs = (r, s, v) => `<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+  const cn = (r, s, v) => Number.isFinite(v) ? `<c r="${r}" s="${s}"><v>${v}</v></c>` : `<c r="${r}" s="${s}"/>`;
+  const out = [];
+  out.push(`<row r="1" ht="27" customHeight="1">${sh.head.map((_, c) => c ? `<c r="${colL(c)}1" s="${1 + ft}"/>` : cs('A1', 1 + ft, sh.title)).join('')}</row>`);
+  out.push(`<row r="2" ht="42" customHeight="1">${sh.head.map((h, c) => cs(colL(c) + '2', 3 + ft, h)).join('')}</row>`);
+  sh.rows.forEach((row, j) => {
+    const r = j + 3;
+    out.push(`<row r="${r}" ht="22" customHeight="1">${row.map((v, c) => {
+      const k = sh.kinds[c], ref = colL(c) + r;
+      if (k === 't') return cs(ref, 6, v);
+      if (k === 'c') return cn(ref, 5, v);
+      return cn(ref, k === 'i' ? 7 : 8, k === 'm' && Number.isFinite(v) ? Math.round(v * 100) / 100 : v);
+    }).join('')}</row>`);
+  });
+  (sh.notes || []).forEach((t, j) => { const r = sh.rows.length + 4 + j; out.push(`<row r="${r}">${cs('A' + r, 9, t)}</row>`); });
+  const tab = sh.kind === 'ipd' ? 'FFB02A68' : 'FF0A6AA8';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><tabColor rgb="${tab}"/><pageSetUpPr fitToPage="1"/></sheetPr>
+<sheetViews><sheetView ${i === 0 ? 'tabSelected="1" ' : ''}workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A3" sqref="A3"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="15"/>
+<cols>${sh.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${out.join('')}</sheetData>
+<mergeCells count="1"><mergeCell ref="A1:${colL(n - 1)}1"/></mergeCells>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+}
+function xlsxBuild(sheets) {
+  const W = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PR = 'http://schemas.openxmlformats.org/package/2006/relationships', CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+  const hd = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const qn = s => `'${String(s).replace(/'/g, "''")}'`;
+  return zipStore([
+    { name: '[Content_Types].xml', data: `${hd}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}</Types>` },
+    { name: '_rels/.rels', data: `${hd}<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', data: `${hd}<workbook xmlns="${W}" xmlns:r="${R}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s, i) => `<sheet name="${xesc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${sheets.map((s, i) => `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">${xesc(qn(s.name))}!$1:$2</definedName>`).join('')}</definedNames></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', data: `${hd}<Relationships xmlns="${PR}">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', data: XL_STYLES },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: xlSheet(s, i) })),
+  ]);
+}
+// ==== XLSX END
+
+// ---------- ส่งออก Excel: ชีตละ 1 ปีต่อประเภท เรียง OPD ก่อน ปีล่าสุดก่อน (opd 2569, opd 2568, …, ipd 2569, …)
+// ใช้เกณฑ์เดียวกับหน้าจอ ณ ตอนกดส่งออก (จำไว้เป็นสำเนา — ผู้ใช้เปลี่ยนตัวเลือกบนหน้าจอระหว่างรอได้ ไม่ปนกัน)
+// ปีที่หน้าจอยังไม่เคยดึงถูกดึงเพิ่มที่นี่ (ใช้ fetchMonth / ensureBreakdown ตัวเดียวกับหน้าจอ)
+const LS_XL = 'top20dx.xl';
+const XL_G = { drug: ['ค่ายา', 13], sup: ['เวชภัณฑ์', 14], lab: ['LAB', 12], xray: ['ค่า XRAY', 15], proc: ['ค่าหัตถการ', 15], oth: ['บริการอื่น ๆ', 16] };
+const xl = { busy: false, cancel: false };
+// ฟังก์ชันจัดอันดับอ่าน state.opt — สลับเป็นสำเนาชั่วคราว (เฉพาะช่วงที่ไม่มี await จึงไม่กระทบหน้าจอ)
+function withOpt(o, fn) { const old = state.opt; state.opt = o; try { return fn(); } finally { state.opt = old; } }
+const xlTw = t => t === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน';
+function xlYears() { const max = state.opt.ym === 'fy' ? curFY() : curBE(); return Array.from({ length: 10 }, (_, i) => max - i); }
+function xlPick() {
+  const a = Number($('xlFrom').value), b = Number($('xlTo').value);
+  return { from: Math.min(a, b), to: Math.max(a, b), types: ['opd', 'ipd'].filter(t => $(t === 'opd' ? 'xlOpd' : 'xlIpd').checked) };
+}
+function xlInfo() {
+  const p = xlPick(), yrs = p.to - p.from + 1, n = yrs * p.types.length, can = !!(state.conn || state.demo);
+  let miss = 0;
+  if (!state.demo) p.types.forEach(t => { for (let y = p.from; y <= p.to; y++) monthsOf(state.opt.ym + y).forEach(m => { if (!state.mon.has(`${t}|${m.ym}`)) miss++; }); });
+  $('xlInfo').textContent = !can ? 'ยังไม่ได้เชื่อมต่อ BMS Session'
+    : !p.types.length ? 'เลือกประเภทผู้ป่วยอย่างน้อย 1 ประเภท'
+    : `ได้ ${n} ชีต (${yrs} ปี × ${p.types.length} ประเภท)` + (miss ? ` · ต้องดึงยอดเพิ่ม ${miss} เดือน — ปีที่ยังไม่เคยเปิดอาจใช้เวลาหลายนาที ปิดหน้าต่างนี้ได้ ไฟล์จะดาวน์โหลดเองเมื่อเสร็จ` : '');
+  $('xlGo').disabled = !can || !n || xl.busy;
+  ['xlFrom', 'xlTo', 'xlOpd', 'xlIpd'].forEach(id => { $(id).disabled = xl.busy; });
+  $('xlStop').hidden = !xl.busy;
+  if (!xl.cancel) $('xlStop').disabled = false;
+}
+function xlProg(d, n, t) { $('xlProg').hidden = false; $('xlBar').max = Math.max(n, 1); $('xlBar').value = d; $('xlTxt').textContent = t; }
+function openXl() {
+  if (!xl.busy) {               // กำลังส่งออกอยู่ = เปิดกลับมาดูความคืบหน้า ไม่ตั้งค่าใหม่
+    const o = state.opt, ys = xlYears(), lo = ys[ys.length - 1], hi = ys[0];
+    const lab = y => `${o.ym === 'fy' ? 'ปีงบ ' : 'ปี '}${y}${yearRange(o.ym + y).partial ? ' (ถึงปัจจุบัน)' : ''}`;
+    let s = null; try { s = JSON.parse(lsGet(LS_XL) || 'null'); } catch {}
+    if (!s || s.ym !== o.ym) s = { from: Math.min(o.ya, o.yb), to: Math.max(o.ya, o.yb), opd: true, ipd: true };
+    const clamp = y => String(Math.min(hi, Math.max(lo, Number(y) || hi)));
+    ['xlFrom', 'xlTo'].forEach(id => { $(id).innerHTML = ys.map(y => `<option value="${y}">${lab(y)}</option>`).join(''); });
+    $('xlFrom').value = clamp(s.from); $('xlTo').value = clamp(s.to);
+    $('xlOpd').checked = s.opd !== false; $('xlIpd').checked = s.ipd !== false;
+    $('xlProg').hidden = true;  // ข้อความผลครั้งก่อน (xlErr) คงไว้ให้อ่าน จนกดส่งออกใหม่
+  }
+  xlInfo();
+  $('dlgXl').showModal();
+}
+// ข้อมูล 1 ชีต — ตัวเลขชุดเดียวกับตารางรายปีบนหน้าจอ (ranking + brkOf)
+async function xlSheetData(type, yk, snap, ctx) {
+  const O = { ...snap, type }, run = fn => withOpt(O, fn);
+  const ipd = type === 'ipd', u = ipd ? 'Case' : 'ครั้ง', pp = O.metric === 'pp', name = `${type} ${yk.slice(2)}`;
+  const per = pp ? await fetchPersons(type, yk, O.grp) : null;
+  const S = run(() => { const agg = yearAgg(type, yk); return { yk, agg, top: ranking(agg, per).slice(0, TOP_N) }; });
+  const keys = S.top.map(a => a.key);
+  await ensureNames(keys);
+  const br = keys.length ? await ensureBreakdown(type, [S], keys) : {};
+  const cols = [
+    { h: 'ลำดับ', k: 'c', w: 7, v: a => a.rank },
+    { h: 'รหัส ICD10', k: 't', w: 12, v: a => a.key },
+    { h: 'ชื่อโรค', k: 't', w: 60, v: a => { const n = nameOf(a.key); return n ? (n.e || n.t) : ''; } },
+    { h: ipd ? 'จำนวนเคส' : 'จำนวนครั้ง', k: 'i', w: 11, v: a => a.c },
+    ...(pp ? [{ h: 'จำนวนคน', k: 'i', w: 11, v: a => a.p }] : []),
+    { h: 'จำนวนเงิน(รวม)', k: 'm', w: 17, v: a => a.s },
+    { h: `จำนวนเงิน(เฉลี่ย)\nต่อ ${u}`, k: 'm', w: 17, v: a => a.avg },
+    ...(pp ? [{ h: 'จำนวนเงิน(เฉลี่ย)\nต่อราย', k: 'm', w: 17, v: a => a.pp }] : []),
+    ...GROUPS.map(g => ({ h: `${XL_G[g.k][0]}(เฉลี่ย)\nต่อ ${u}`, k: 'm', w: XL_G[g.k][1], v: (a, b) => b ? b.g[g.k] / a.c : null })),
+  ];
+  let gapBrk = false;
+  const rows = S.top.map(a => {
+    const b = brkOf(type, S, a.key), ok = b.complete && a.c > 0;
+    if (!ok) gapBrk = true;
+    return cols.map(c => c.v(a, ok ? b : null) ?? null);
+  });
+  const rg = yearRange(yk), min = O.min[type], unit = ipd ? 'case' : 'ครั้ง', tot = S.agg.tot;
+  const bad = [], notes = [];
+  if (tot.got < tot.want) bad.push(`ข้อมูลไม่ครบ ได้ ${tot.got}/${tot.want} เดือน${ctx.ferr.get(type) ? ' — ' + ctx.ferr.get(type) : ''}`);
+  if (gapBrk) bad.push('แยกหมวดค่าใช้จ่ายไม่ครบ (ช่องว่าง)' + (br.err ? ' — ' + br.err : ''));
+  if (pp && per && per.err) bad.push(per.err);
+  bad.forEach(t => { notes.push('⚠ ' + t); ctx.warn.push(`${name}: ${t}`); });
+  if (!rows.length) notes.push(`ไม่มีโรคที่ผ่านเกณฑ์ขั้นต่ำ ${fmtN(min)} ${unit}/ปี`);
+  const opts = [O.exZero && 'ไม่นับครั้งที่ค่าบริการ 0 บาท', O.exZ && 'ไม่รวมหมวด Z', O.grp === 'cat3' && 'รหัสหมวด 3 หลัก'].filter(Boolean);
+  notes.push(`ช่วงวันที่ ${thShort(rg.from)} – ${thShort(rg.to)}${rg.partial ? ' (ยังไม่ครบปี)' : ''} · ${run(() => metricText({ type }))} · ขั้นต่ำ ${fmtN(min)} ${unit}/ปี${opts.map(x => ' · ' + x).join('')}`);
+  notes.push(`จำนวนเงิน = ผลรวม opitemrece.sum_price ของ${ipd ? ' AN' : ' visit'} · เฉลี่ยแยกหมวด = ยอดของหมวดนั้น ÷ จำนวน${ipd ? ' case' : 'ครั้ง'}`);
+  notes.push(`ที่มา: HOSxP ${state.demo ? '— ข้อมูลจำลอง' : 'ฐาน ' + state.db} · ส่งออก ${new Date().toLocaleString('th-TH')}`);
+  const hosp = $('hdrHosp').hidden ? '' : $('hdrHosp').textContent;
+  return {
+    name, kind: type, rows, notes,
+    title: `รายงาน ${TOP_N} อันดับโรค ของ${run(metricWord)}  ${xlTw(type)} ${yearLabel(yk)}${hosp ? ' · ' + hosp : ''}`,
+    head: cols.map(c => c.h), kinds: cols.map(c => c.k), widths: cols.map(c => c.w),
+  };
+}
+async function runXl() {
+  const p = xlPick(), snap = JSON.parse(JSON.stringify(state.opt));
+  if (xl.busy || !p.types.length || (!state.conn && !state.demo)) return;
+  lsSet(LS_XL, JSON.stringify({ ym: snap.ym, from: p.from, to: p.to, opd: p.types.includes('opd'), ipd: p.types.includes('ipd') }));
+  const yks = []; for (let y = p.to; y >= p.from; y--) yks.push(snap.ym + y);
+  xl.busy = true; xl.cancel = false; $('xlErr').hidden = true; xlInfo();
+  const ctx = { warn: [], ferr: new Map() }, sheets = [];
+  // ความคืบหน้า = เดือนที่ยังไม่มี + ชีตละ 1 ขั้น (ชื่อโรค + แยกหมวด)
+  const need = new Map(p.types.map(t => [t, state.demo ? [] : yks.flatMap(monthsOf).filter(m => !state.mon.has(`${t}|${m.ym}`))]));
+  const total = [...need.values()].reduce((s, a) => s + a.length, 0) + yks.length * p.types.length;
+  let done = 0, file = '';
+  try {
+    for (const type of p.types) {
+      const tw = xlTw(type), list = need.get(type);
+      if (state.demo) demoEnsure(type, yks);
+      else {
+        const miss = missingFor(type);
+        if (miss.length) { ctx.warn.push(`${tw}: ฐานนี้ไม่มี ${miss.join(', ')} — ข้ามประเภทนี้`); done += list.length + yks.length; continue; }
+        let k = 0;
+        if (list.length) xlProg(done, total, `${tw}: กำลังดึงยอด 0/${list.length} เดือน…`);
+        await pool(list, POOL, async m => {
+          if (xl.cancel) return;
+          // เดือนที่ดึงไม่สำเร็จไม่หยุดทั้งไฟล์ — ชีตนั้นมีหมายเหตุว่าข้อมูลได้กี่เดือน
+          try { await fetchMonth(type, m); } catch (e) { if (!ctx.ferr.has(type)) ctx.ferr.set(type, e.message); }
+          k++; done++;
+          xlProg(done, total, `${tw}: กำลังดึงยอด ${k}/${list.length} เดือน…${spanNote(`${type}|m`)}`);
+        });
+      }
+      for (const yk of yks) {
+        if (xl.cancel) break;
+        xlProg(done, total, `${tw} ${yearLabel(yk, true)}: ชื่อโรค + แยกหมวดค่าใช้จ่าย…`);
+        sheets.push(await xlSheetData(type, yk, snap, ctx));
+        done++;
+      }
+      if (xl.cancel) break;
+    }
+    if (!xl.cancel) {
+      if (!sheets.length) throw new Error(ctx.warn.join(' · ') || 'ไม่มีข้อมูล');
+      const yl = `${snap.ym === 'fy' ? 'ปีงบ' : 'ปี'} ${p.from}${p.to !== p.from ? '-' + p.to : ''}`;
+      file = `${hospFile()}${TOP_N} อันดับโรค ${p.types.map(t => t.toUpperCase()).join('+')} ${yl}${state.demo ? ' (ข้อมูลจำลอง)' : ''}`.replace(/[\\/:*?"<>|]+/g, '') + '.xlsx';
+      saveBlob(xlsxBuild(sheets), file);
+    }
+  } catch (e) {
+    ctx.warn.unshift('สร้างไฟล์ไม่สำเร็จ: ' + e.message);
+  } finally {
+    const stopped = xl.cancel;
+    xl.busy = false; xl.cancel = false;
+    $('xlProg').hidden = true;
+    if (stopped) { $('xlErr').hidden = true; toast('หยุดส่งออก Excel แล้ว (ยอดที่ดึงมาแล้วยังเก็บไว้ ส่งออกครั้งหน้าเร็วขึ้น)'); }
+    else if (ctx.warn.length) {
+      $('xlErr').textContent = (file ? `ดาวน์โหลด ${file} แล้ว แต่ — ` : '') + ctx.warn.join(' · ');
+      $('xlErr').hidden = false;
+      if (!$('dlgXl').open) toast((file ? 'ส่งออก Excel แล้ว แต่ข้อมูลบางส่วนไม่ครบ' : 'ส่งออก Excel ไม่สำเร็จ') + ' — กดปุ่ม Excel เพื่อดูรายละเอียด', 10000);
+    } else {
+      if ($('dlgXl').open) $('dlgXl').close();
+      toast(`ดาวน์โหลด ${file} แล้ว (${sheets.length} ชีต)`);
+    }
+    if ($('dlgXl').open) xlInfo();
+  }
 }
 
 // ============================================================ เชื่อมต่อ
@@ -1911,6 +2196,12 @@ function init() {
   $('btnRefresh').addEventListener('click', () => load(true));
   $('btnRetry').addEventListener('click', () => load(false));
   $('btnCsv').addEventListener('click', exportCsv);
+  $('btnXl').addEventListener('click', openXl);
+  $('fXl').addEventListener('submit', e => { e.preventDefault(); runXl(); });
+  $('fXl').addEventListener('change', xlInfo);
+  $('xlStop').addEventListener('click', () => { xl.cancel = true; $('xlStop').disabled = true; $('xlTxt').textContent = 'กำลังหยุด (รอคำสั่งที่ส่งไปแล้วตอบกลับ)…'; });
+  $('dlgXl').querySelector('[data-close]').addEventListener('click', () => $('dlgXl').close());
+  $('dlgXl').addEventListener('click', e => { if (e.target === $('dlgXl')) $('dlgXl').close(); });
   $('btnPrint').addEventListener('click', () => window.print());
   $('btnPdf').addEventListener('click', exportPdf);
   $('btnSid').addEventListener('click', () => showConn('เชื่อมต่อ BMS Session', 'วาง BMS session ID จาก HOSxP (ข้อมูลของฐานเดิมที่ดึงไว้แล้วจะถูกใช้ซ้ำ)'));
