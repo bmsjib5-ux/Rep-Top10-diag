@@ -197,6 +197,8 @@ dialog.sm { width: min(560px, calc(100vw - 24px)); }
 details { margin-top: 6px; font-size: 13.5px; }
 summary { cursor: pointer; color: var(--ink-2); }
 
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px); padding: 11px 16px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+
 @media (max-width: 1100px) { .panels { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .top-in, main { padding-left: 12px; padding-right: 12px; }
@@ -208,15 +210,41 @@ summary { cursor: pointer; color: var(--ink-2); }
   @page { size: A4 landscape; margin: 10mm; }
   body { background: #fff; font-size: 11px; }
   .top { position: static; border: 0; }
-  .acts, .filters, .prog, .alert, .pill, #btnTheme { display: none !important; }
+  .acts, .filters, .prog, .alert, .pill, #btnTheme, .toast, .noprint { display: none !important; }
+  main { padding-top: 0; }
   .busy .panels, .busy .kpis, .busy .tcard { opacity: 1; }
-  .card, .kpi { box-shadow: none; break-inside: avoid; }
+  .card, .kpi { box-shadow: none; }
+  .kpi { break-inside: avoid; padding: 6px 10px; }
+  .kpi .big { font-size: 20px; }
+  .kpis, .panels { margin-top: 6px; gap: 8px; }
+  /* อันดับ 2 ปีให้อยู่หน้าแรกพร้อม KPI */
   .panels { grid-template-columns: 1fr 1fr; }
-  .rt { min-width: 0; font-size: 9.5px; }
+  .ph { padding: 5px 10px 4px; }
+  .ph h2 { font-size: 12px; }
+  ol.rl { padding: 2px 4px 4px; }
+  .rk { padding: 1px 4px; row-gap: 0; }
+  .rk .no, .rk .cd, .rk .nm, .rk .v { font-size: 9px; }
+  .rk .nm small, .rk .n, .rk .mv { font-size: 8px; }
+  .rk .track { height: 5px; }
+  /* ตารางรายปี: ปีละหน้า 20 แถวพอดีหน้า */
   .tcard { break-before: page; }
   .tw { overflow: visible; }
-  .rk { padding: 3px 6px; }
-  #printInfo { display: block !important; }
+  .rt { min-width: 0; font-size: 8.5px; line-height: 1.25; }
+  caption { padding: 4px 6px 5px; font-size: 11px; }
+  caption .mut { font-size: 8.5px; }
+  th button { padding: 3px 4px; min-height: 0; }
+  th button .ic { display: none; }
+  thead th, tbody td, tfoot td { padding: 2.5px 4px; }
+  tbody td.nm { min-width: 0; max-width: 300px; }
+  tbody td.nm small { display: inline; margin-left: 4px; font-size: 8px; }
+  tbody tr { break-inside: avoid; }
+  tfoot { display: table-row-group; }      /* แถวรวมพิมพ์ครั้งเดียว ไม่ซ้ำทุกหน้า */
+  thead th { font-size: 8.5px; }
+  /* หมายเหตุที่มาข้อมูลพิมพ์ต่อจากอันดับ (หน้า 2) ไม่ให้ตกไปอยู่หน้าเปล่าท้ายสุด */
+  main { display: flex; flex-direction: column; }
+  .foot { order: 1; font-size: 8.5px; margin-top: 6px; }
+  #tables { order: 2; }
+  #printInfo { display: block !important; margin: 0 0 4px; font-size: 9px; color: var(--ink-3); }
 }
 </style>
 </head>
@@ -226,6 +254,7 @@ summary { cursor: pointer; color: var(--ink-2); }
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16h4"/><path d="M7 12h8"/><path d="M7 8h12"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 12v6"/><path d="m9 15 3 3 3-3"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
@@ -250,6 +279,7 @@ summary { cursor: pointer; color: var(--ink-2); }
     <div class="acts row">
       <button class="btn" id="btnRefresh" type="button" title="ดึงข้อมูลชุดที่แสดงอยู่ใหม่จาก HOSxP (ไม่ใช้ข้อมูลที่จำไว้)"><svg class="ic"><use href="#i-refresh"/></svg>ดึงใหม่</button>
       <button class="btn" id="btnCsv" type="button" title="ส่งออกเป็นไฟล์ CSV (เปิดด้วย Excel)"><svg class="ic"><use href="#i-down"/></svg>CSV</button>
+      <button class="btn" id="btnPdf" type="button" title="ส่งออกรายงานเป็น PDF (A4 แนวนอน) — ในหน้าต่างที่เปิดขึ้น เลือกปลายทาง &quot;บันทึกเป็น PDF&quot;"><svg class="ic"><use href="#i-pdf"/></svg>PDF</button>
       <button class="btn" id="btnPrint" type="button" title="พิมพ์รายงาน"><svg class="ic"><use href="#i-print"/></svg>พิมพ์</button>
       <button class="btn" id="btnGrp" type="button" title="กำหนดว่าหมวดค่าใช้จ่ายของ HOSxP นับเป็น ยา / เวชภัณฑ์ / Lab / X-ray / หัตถการ / อื่น ๆ"><svg class="ic"><use href="#i-gear"/></svg>หมวดค่าใช้จ่าย</button>
       <button class="btn" id="btnSid" type="button" title="เปลี่ยน BMS session"><svg class="ic"><use href="#i-link"/></svg>Session</button>
@@ -323,6 +353,7 @@ summary { cursor: pointer; color: var(--ink-2); }
 
   <div class="foot" id="foot"></div>
 </main>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <!-- connect -->
 <dialog class="sm" id="dlgConn">
@@ -368,13 +399,14 @@ summary { cursor: pointer; color: var(--ink-2); }
 'use strict';
 /* 20 อันดับโรคที่ค่าบริการสูงสุดต่อครั้ง (OPD) / ต่อ case (IPD) จาก HOSxP ผ่าน BMS Session
    ผู้ป่วยนอก: vn_stat (vstdate, pdx, income) — 1 แถว = 1 ครั้งบริการ
-   ผู้ป่วยใน : an_stat (dchdate, pdx, income, admdate=วันนอน, adjrw) — 1 แถว = 1 case นับตามวันจำหน่าย
+   ผู้ป่วยใน : ipt (dchdate) + iptdiag (diagtype 1) — 1 AN = 1 case นับตามวันจำหน่าย
+   ค่าบริการทั้งสองแบบ = ผลรวม opitemrece.sum_price (ไม่ใช้ vn_stat.income / an_stat ที่ค้างหรือไม่ครบในบาง รพ.)
    ดึงเป็นยอดรวมรายเดือนแยกตาม pdx (คำตอบ /api/sql เกิน ~1.2 MB ถูกตัดเงียบ ๆ) แล้วรวมเป็นปีในเบราว์เซอร์
    ข้อจำกัด tunnel: ห้าม DISTINCT (ใช้ GROUP BY), URL ไม่เกิน ~2000 ตัวอักษร */
 const APP_NAME = 'BMS-Top20DiagCost', APP_VERSION = '1.0.0';
 const PASTEJSON_URL = 'https://hosxp.net/phapi/PasteJSON';
 const SID_PARAM = 'bms-session-id', LS_SID = 'top20dx.sid', LS_THEME = 'top20dx.theme', LS_OPT = 'top20dx.opt2', LS_NAMES = 'top20dx.names.', LS_GMAP = 'top20dx.gmap.';
-const TIMEOUT_MS = 90000, URL_MAX = 2000, TOP_N = 20, POOL = 3, SETTLE_DAYS = 45, CACHE_V = 'v1';
+const TIMEOUT_MS = 90000, URL_MAX = 2000, TOP_N = 20, POOL = 3, SETTLE_DAYS = 45, CACHE_V = 'v2';   // v2 = เงินจาก opitemrece + IPD จาก ipt (ไม่ใช้ค่าที่จำไว้จากรุ่น v1)
 const MON_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 // ค่าเริ่มต้นตามโจทย์: 20 อันดับโรคที่ค่าบริการรวมต่อปีสูงสุด
 const DEF_OPT = { type: 'opd', ya: 2568, yb: 2569, ym: 'fy', grp: 'full', metric: 'sum', min: { opd: 30, ipd: 5 }, exZero: false, exZ: false };
@@ -572,7 +604,7 @@ async function pool(items, n, fn) {
 
 // ============================================================ โครงสร้างตาราง
 async function probeSchema() {
-  const list = ['vn_stat', 'an_stat', 'icd101', 'opitemrece', 'income'].map(sq).join(',');
+  const list = ['vn_stat', 'ipt', 'iptdiag', 'icd101', 'opitemrece', 'income', 's_drugitems'].map(sq).join(',');
   const r = await sql(`SELECT table_name AS t, column_name AS c, data_type AS d FROM information_schema.columns WHERE table_schema = ${state.pg ? 'current_schema()' : 'DATABASE()'} AND table_name IN (${list})`);
   const cols = {};
   (ok(r) ? r.data : []).forEach(x => {
@@ -581,31 +613,45 @@ async function probeSchema() {
   });
   state.cols = cols;
   state.probed = Object.keys(cols).length > 0;
-  const numType = d => /int|numeric|decimal|double|real|float/.test(d || '');
-  state.ipdLos = state.probed && has('an_stat', 'admdate') && numType(state.cols.an_stat.get('admdate'));
-  state.ipdRw = state.probed && has('an_stat', 'adjrw') ? 'adjrw' : '';
+  state.ipdLos = has('ipt', 'regdate') && has('ipt', 'dchdate');
+  state.ipdRw = has('ipt', 'adjrw') ? 'adjrw' : '';
 }
 // probe ไม่ได้ → ถือว่ามีคอลัมน์มาตรฐาน แล้วให้ข้อความ error ของ SQL บอกเอง
 const has = (t, c) => !state.probed ? true : !!(state.cols[t] && state.cols[t].has(c));
 function missingFor(type) {
   if (!state.probed) return [];
-  const need = type === 'opd' ? { vn_stat: ['vstdate', 'pdx', 'income', 'hn'] } : { an_stat: ['dchdate', 'pdx', 'income', 'hn'] };
+  const need = type === 'opd'
+    ? { vn_stat: ['vn', 'vstdate', 'pdx', 'hn'], opitemrece: ['vn', 'an', 'sum_price'] }
+    : { ipt: ['an', 'hn', 'dchdate'], iptdiag: ['an', 'icd10', 'diagtype'], opitemrece: ['an', 'sum_price'] };
   const miss = [];
   Object.entries(need).forEach(([t, cs]) => { if (!state.cols[t]) miss.push(t); else cs.forEach(c => { if (!has(t, c)) miss.push(`${t}.${c}`); }); });
   return miss;
 }
 
 // ============================================================ SQL ที่ใช้
-const TBL = { opd: { t: 'vn_stat', d: 'vstdate', k: 'vn' }, ipd: { t: 'an_stat', d: 'dchdate', k: 'an' } };
+// ค่าบริการคิดจากรายการจริงใน opitemrece เสมอ — ตรวจที่ ppbh_hosxp (3 ธ.ค. 69) พบว่า
+//   vn_stat.income ไม่ตรงรายการ ~1/3 ของ visit (บาง visit เพี้ยนเป็น 9–15 ล้าน) และ an_stat มีแค่ ~1% ของ AN
+// ผู้ป่วยนอก: นับครั้ง+วินิจฉัยจาก vn_stat (1 แถว/vn) · เงิน = รายการของ vn ที่ไม่ใช่รายการผู้ป่วยใน
+// ผู้ป่วยใน : ipt ตามวันจำหน่าย · วินิจฉัยหลักจาก iptdiag (diagtype 1 — เลือกแถวเดียวต่อ AN) · เงิน = รายการตาม an
+const OPD_ONLY = `(o.an IS NULL OR o.an = '')`;
+const IPD_DX = `(SELECT MIN(d.icd10) FROM iptdiag d WHERE d.an = i.an AND d.diagtype = '1')`;
 function monthSql(type, mo) {
-  const T = TBL[type];
-  let extra = '';
-  if (type === 'ipd') {
-    if (state.ipdLos) extra += ', SUM(admdate) AS los';
-    if (state.ipdRw) extra += `, SUM(${state.ipdRw}) AS rw`;
+  if (type === 'opd') {
+    return `SELECT t.c, COUNT(*) AS n, SUM(CASE WHEN t.s > 0 THEN 1 ELSE 0 END) AS np, SUM(t.s) AS s, MAX(t.s) AS mx
+            FROM (SELECT v.vn, v.pdx AS c, COALESCE(SUM(o.sum_price), 0) AS s FROM vn_stat v LEFT JOIN opitemrece o ON o.vn = v.vn AND ${OPD_ONLY}
+                  WHERE v.vstdate BETWEEN '${mo.from}' AND '${mo.to}' GROUP BY v.vn, v.pdx) t GROUP BY t.c`;
   }
-  return `SELECT pdx AS c, COUNT(*) AS n, SUM(CASE WHEN income > 0 THEN 1 ELSE 0 END) AS np, SUM(income) AS s, MAX(income) AS mx${extra}
-          FROM ${T.t} WHERE ${T.d} BETWEEN '${mo.from}' AND '${mo.to}' GROUP BY pdx`;
+  const los = !state.ipdLos ? '0' : state.pg ? 'i.dchdate - i.regdate' : 'DATEDIFF(i.dchdate, i.regdate)';
+  const rw = state.ipdRw ? `i.${state.ipdRw}` : 'NULL';
+  return `SELECT t.c, COUNT(*) AS n, SUM(CASE WHEN t.s > 0 THEN 1 ELSE 0 END) AS np, SUM(t.s) AS s, MAX(t.s) AS mx, SUM(t.los) AS los, SUM(t.rw) AS rw, COUNT(t.rw) AS nrw
+          FROM (SELECT ${IPD_DX} AS c, (SELECT COALESCE(SUM(o.sum_price), 0) FROM opitemrece o WHERE o.an = i.an) AS s, ${los} AS los, ${rw} AS rw
+                FROM ipt i WHERE i.dchdate BETWEEN '${mo.from}' AND '${mo.to}') t GROUP BY t.c`;
+}
+// แหล่งวินิจฉัยหลัก + hn ของแต่ละประเภท (ใช้นับจำนวนคน)
+function dxSrc(type, rg) {
+  return type === 'opd'
+    ? { dx: 'v.pdx', hn: 'v.hn', from: `vn_stat v WHERE v.vstdate BETWEEN '${rg.from}' AND '${rg.to}'` }
+    : { dx: IPD_DX, hn: 'i.hn', from: `ipt i WHERE i.dchdate BETWEEN '${rg.from}' AND '${rg.to}'` };
 }
 
 // ============================================================ ดึงข้อมูลรายเดือน
@@ -621,7 +667,8 @@ async function fetchMonth(type, mo) {
     }
     const r = await sql(monthSql(type, mo));
     if (!ok(r)) throw new Error(`${type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} เดือน ${MON_TH[mo.m - 1]} ${Number(mo.ym.slice(0, 4)) + 543}: ${explain(r)}`);
-    const rows = r.data.map(x => [str(val(x, 'c')), num(val(x, 'n')), num(val(x, 'np')), num(val(x, 's')), num(val(x, 'mx')), num(val(x, 'los')), num(val(x, 'rw'))]);
+    // [รหัสดิบ, ครั้ง, ครั้งที่มีค่าบริการ, บาท, สูงสุด, วันนอน, ผลรวม AdjRW, จำนวน AN ที่มี AdjRW]
+    const rows = r.data.map(x => [str(val(x, 'c')), num(val(x, 'n')), num(val(x, 'np')), num(val(x, 's')), num(val(x, 'mx')), num(val(x, 'los')), num(val(x, 'rw')), num(val(x, 'nrw'))]);
     state.mon.set(key, rows);
     if (settled(mo.to)) idb.set(cacheK, { rows, at: Date.now() });
     return 'net';
@@ -636,15 +683,15 @@ async function fetchPersons(type, yk, grp) {
   if (state.per.has(key)) return state.per.get(key);
   if (state.inflight.has('p' + key)) return state.inflight.get('p' + key);
   const p = (async () => {
-    const T = TBL[type], rg = yearRange(yk);
+    const rg = yearRange(yk), S = dxSrc(type, rg);
     const cacheK = ckey(type, 'p', yk, grp);
     const canCache = settled(rg.to) && !rg.partial;
     if (canCache) { const c = await idb.get(cacheK); if (c && c.by) { const v = { by: new Map(c.by), tot: c.tot, approx: !!c.approx }; state.per.set(key, v); return v; } }
-    const where = `${T.d} BETWEEN '${rg.from}' AND '${rg.to}'`;
     const by = new Map(); let approx = false, failed = false;
     const add = (c, p) => { const k0 = normCode(c); if (!k0) return; const k = grp === 'cat3' ? k0.slice(0, 3) : k0; by.set(k, (by.get(k) || 0) + p); };
-    const expr = grp === 'cat3' ? 'LEFT(pdx, 3)' : 'pdx';
-    const q = cond => `SELECT c, COUNT(*) AS p FROM (SELECT ${expr} AS c, hn FROM ${T.t} WHERE ${where}${cond} GROUP BY 1, 2) t GROUP BY c`;
+    const expr = grp === 'cat3' ? `LEFT(${S.dx}, 3)` : S.dx;
+    // วินิจฉัยผู้ป่วยในเป็น subquery → ห่อด้วยตารางย่อยก่อน GROUP BY
+    const q = cond => `SELECT c, COUNT(*) AS p FROM (SELECT b.c, b.hn FROM (SELECT ${expr} AS c, ${S.hn} AS hn FROM ${S.from}${cond}) b GROUP BY b.c, b.hn) t GROUP BY c`;
     let r = await sql(q(''));
     if (ok(r)) r.data.forEach(x => add(val(x, 'c'), num(val(x, 'p'))));
     else if (grp === 'cat3') {
@@ -653,7 +700,7 @@ async function fetchPersons(type, yk, grp) {
       if (full && full.by.size) { full.by.forEach((p, c) => add(c, p)); approx = true; } else failed = true;
     } else {
       // ทั้งปีคำสั่งเดียวไม่ผ่าน (ช้าเกิน) → แบ่งตามอักษรแรกของรหัส
-      const parts = [` AND pdx < 'F'`, ` AND pdx >= 'F' AND pdx < 'M'`, ` AND pdx >= 'M' AND pdx < 'S'`, ` AND pdx >= 'S'`];
+      const parts = [` AND ${S.dx} < 'F'`, ` AND ${S.dx} >= 'F' AND ${S.dx} < 'M'`, ` AND ${S.dx} >= 'M' AND ${S.dx} < 'S'`, ` AND ${S.dx} >= 'S'`];
       for (const c of parts) {
         r = await sql(q(c));
         if (!ok(r)) { failed = true; break; }
@@ -661,7 +708,7 @@ async function fetchPersons(type, yk, grp) {
       }
     }
     let tot = null;
-    const rt = await sql(`SELECT COUNT(*) AS p FROM (SELECT hn FROM ${T.t} WHERE ${where} GROUP BY hn) t`);
+    const rt = await sql(`SELECT COUNT(*) AS p FROM (SELECT ${S.hn} AS hn FROM ${S.from} GROUP BY 1) t`);
     if (ok(rt) && rt.data[0]) tot = num(val(rt.data[0], 'p'));
     const v = failed ? { by: new Map(), tot, approx: false, err: 'นับจำนวนผู้ป่วยไม่สำเร็จ: ' + explain(r) } : { by, tot, approx };
     state.per.set(key, v);
@@ -738,11 +785,17 @@ function brkEntry(type, ym) {
   return e;
 }
 function brkSql(type, mo, codes) {
-  const T = TBL[type];
-  // OPD: ไม่เอารายการที่เป็นของ AN (ผู้ป่วยใน) แม้จะผูก vn เดียวกัน
-  const anCond = type === 'opd' && has('opitemrece', 'an') ? ` AND (o.an IS NULL OR o.an = '')` : '';
-  return `SELECT v.pdx AS c, o.income AS g, SUM(o.sum_price) AS s FROM opitemrece o JOIN ${T.t} v ON v.${T.k} = o.${T.k}
-          WHERE v.${T.d} BETWEEN '${mo.from}' AND '${mo.to}' AND v.pdx IN (${codes.map(sq).join(',')})${anCond} GROUP BY v.pdx, o.income`;
+  // opitemrece.income ว่างได้ (ppbh ~1/3 ของมูลค่า) → ใช้หมวดของรายการจาก s_drugitems (1 แถวต่อ icode — ไม่ทำยอดซ้ำ)
+  const fb = has('s_drugitems', 'income') && has('s_drugitems', 'icode');
+  const g = fb ? `COALESCE(NULLIF(o.income, ''), m.income)` : 'o.income', mj = fb ? ' LEFT JOIN s_drugitems m ON m.icode = o.icode' : '';
+  const list = codes.map(sq).join(',');
+  // เงื่อนไขเดียวกับ monthSql ทุกประการ → ผลรวมทุกหมวด = ค่าบริการรวมของโรค
+  if (type === 'opd') {
+    return `SELECT v.pdx AS c, ${g} AS g, SUM(o.sum_price) AS s FROM opitemrece o JOIN vn_stat v ON v.vn = o.vn${mj}
+            WHERE v.vstdate BETWEEN '${mo.from}' AND '${mo.to}' AND v.pdx IN (${list}) AND ${OPD_ONLY} GROUP BY 1, 2`;
+  }
+  return `SELECT b.c, ${g} AS g, SUM(o.sum_price) AS s FROM (SELECT i.an, ${IPD_DX} AS c FROM ipt i WHERE i.dchdate BETWEEN '${mo.from}' AND '${mo.to}') b
+          JOIN opitemrece o ON o.an = b.an${mj} WHERE b.c IN (${list}) GROUP BY 1, 2`;
 }
 function batchByUrl(items, build) {
   const out = []; let cur = [];
@@ -834,19 +887,19 @@ function brkOf(type, S, key) {
 // ============================================================ รวมเป็นปี + จัดอันดับ
 function yearAgg(type, yk) {
   const grp = state.opt.grp, months = monthsOf(yk);
-  const by = new Map(), tot = { n: 0, np: 0, s: 0, los: 0, rw: 0, nodx: 0, got: 0, want: months.length };
+  const by = new Map(), tot = { n: 0, np: 0, s: 0, los: 0, rw: 0, nrw: 0, nodx: 0, got: 0, want: months.length };
   for (const mo of months) {
     const rows = state.mon.get(`${type}|${mo.ym}`);
     if (!rows) continue;
     tot.got++;
     for (const r of rows) {
-      const code = normCode(r[0]);
-      tot.n += r[1]; tot.np += r[2]; tot.s += r[3]; tot.los += r[5]; tot.rw += r[6];
+      const code = normCode(r[0]), nrw = r[7] || 0;
+      tot.n += r[1]; tot.np += r[2]; tot.s += r[3]; tot.los += r[5]; tot.rw += r[6]; tot.nrw += nrw;
       if (!code) { tot.nodx += r[1]; continue; }
       const key = grp === 'cat3' ? code.slice(0, 3) : code;
       let a = by.get(key);
-      if (!a) by.set(key, a = { key, n: 0, np: 0, s: 0, mx: 0, los: 0, rw: 0, raws: new Set() });
-      a.n += r[1]; a.np += r[2]; a.s += r[3]; if (r[4] > a.mx) a.mx = r[4]; a.los += r[5]; a.rw += r[6];
+      if (!a) by.set(key, a = { key, n: 0, np: 0, s: 0, mx: 0, los: 0, rw: 0, nrw: 0, raws: new Set() });
+      a.n += r[1]; a.np += r[2]; a.s += r[3]; if (r[4] > a.mx) a.mx = r[4]; a.los += r[5]; a.rw += r[6]; a.nrw += nrw;
       a.raws.add(r[0]);
     }
   }
@@ -859,7 +912,7 @@ function enrich(a, per) {
   a.p = per && per.by && per.by.size ? (per.by.get(a.key) ?? null) : null;
   a.pp = a.p ? a.s / a.p : null;
   a.alos = a.n > 0 && state.ipdLos ? a.los / a.n : null;
-  a.arw = a.n > 0 && state.ipdRw ? a.rw / a.n : null;
+  a.arw = a.nrw > 0 && state.ipdRw ? a.rw / a.nrw : null;     // เฉลี่ยเฉพาะ AN ที่มี AdjRW
   a.v = o.metric === 'sum' ? a.s : o.metric === 'pp' ? a.pp : a.avg;
   return a;
 }
@@ -1052,7 +1105,7 @@ function renderKpis(v) {
     { lb: v.type === 'opd' ? 'เฉลี่ยต่อครั้ง (ทั้ง รพ.)' : 'เฉลี่ยต่อ case (ทั้ง รพ.)', a: ca ? ta.s / ca : null, b: cb ? tb.s / cb : null, f: fmtN, u: 'บาท' },
   ];
   if (v.type === 'ipd' && state.ipdLos) tiles.push({ lb: 'วันนอนเฉลี่ย', a: ta.n ? ta.los / ta.n : null, b: tb.n ? tb.los / tb.n : null, f: fmtD1, u: 'วัน' });
-  if (v.type === 'ipd' && state.ipdRw) tiles.push({ lb: 'AdjRW เฉลี่ย (CMI)', a: ta.n ? ta.rw / ta.n : null, b: tb.n ? tb.rw / tb.n : null, f: fmtD2, u: '' });
+  if (v.type === 'ipd' && state.ipdRw && (ta.nrw || tb.nrw)) tiles.push({ lb: 'AdjRW เฉลี่ย (CMI)', a: ta.nrw ? ta.rw / ta.nrw : null, b: tb.nrw ? tb.rw / tb.nrw : null, f: fmtD2, u: '' });
   $('kpis').innerHTML = tiles.map(t => `
     <div class="kpi">
       <div class="lb">${esc(t.lb)}</div>
@@ -1166,7 +1219,7 @@ function tableHtml(v, side) {
   const tot = S.agg.tot;
   const share = tot.s > 0 && rows.length ? ` = ${nf1.format(sTop / tot.s * 100)}% ของค่าบริการทั้ง รพ. (${fmtMil(tot.s)} บาท)` : '';
   const cap = `<caption><span class="sw ${side}" aria-hidden="true"></span>${esc(yearLabel(S.yk))} · ${TOP_N} อันดับโรค ${esc(metricWord())}
-    <span class="mut">${rows.length ? `รวม ${rows.length} โรค ${fmtMil(sTop)} บาท${share}` : ''}${side === 'b' ? ` · เปลี่ยนแปลง = ${esc(metricShort())}เทียบ${esc(yearLabel(v.A.yk, true))}` : ''} · กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียด</span></caption>`;
+    <span class="mut">${rows.length ? `รวม ${rows.length} โรค ${fmtMil(sTop)} บาท${share}` : ''}${side === 'b' ? ` · เปลี่ยนแปลง = ${esc(metricShort())}เทียบ${esc(yearLabel(v.A.yk, true))}` : ''}<span class="noprint"> · กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียด</span></span></caption>`;
   const cls = c => [c.l ? 'l' : '', c.grp && c.first ? 'gc0' : '', c.sep ? 'sepa' : ''].filter(Boolean).join(' ');
   const th = (c, rs) => `<th scope="col"${rs ? ' rowspan="2"' : ''}${cls(c) ? ` class="${cls(c)}"` : ''}${st.key === c.k ? ` aria-sort="${st.dir}"` : ''}><button type="button" commandfor="${id}" command="--sort" data-k="${c.k}" data-side="${side}">${esc(c.lb)}${icon('sort')}</button></th>`;
   const gi = cols.findIndex(c => c.grp);
@@ -1240,8 +1293,10 @@ function sortTable(btn) {
 function renderFoot(v) {
   const t = v.B.agg.tot, parts = [], opd = v.type === 'opd';
   if (t.n) parts.push(`${yearLabel(v.B.yk, true)}: ไม่มีรหัสวินิจฉัยหลัก (pdx ว่าง) ${fmtN(t.nodx)} ${unitN()} (${nf1.format(t.nodx / t.n * 100)}%) — ไม่ถูกจัดอันดับ`);
-  parts.push(opd ? 'ที่มา: vn_stat (1 แถว = 1 ครั้งบริการ, ค่าบริการ = income)' : `ที่มา: an_stat นับตามวันจำหน่าย (dchdate)${state.ipdLos ? ', วันนอน = admdate' : ''}${state.ipdRw ? ', AdjRW = adjrw' : ''}`);
-  parts.push(`เฉลี่ยแยกหมวด = opitemrece.sum_price ของ${opd ? ' visit (ไม่รวมรายการผู้ป่วยใน)' : ' AN'} จัดกลุ่มตามหมวด income ÷ จำนวน${opd ? 'ครั้ง' : ' case'} — ผลรวมทุกหมวดอาจต่างจาก ${opd ? 'vn_stat' : 'an_stat'}.income เล็กน้อย · แก้การจัดกลุ่มได้ที่ปุ่ม "หมวดค่าใช้จ่าย"`);
+  parts.push(opd
+    ? 'ที่มา: จำนวนครั้ง + วินิจฉัยหลักจาก vn_stat · ค่าบริการ = ผลรวม opitemrece.sum_price ของ visit (ไม่รวมรายการผู้ป่วยใน)'
+    : `ที่มา: ipt นับตามวันจำหน่าย · วินิจฉัยหลักจาก iptdiag (ประเภท 1) · ค่าบริการ = ผลรวม opitemrece.sum_price ตาม AN${state.ipdLos ? ' · วันนอน = วันจำหน่าย − วันรับ' : ''}${state.ipdRw && (v.A.agg.tot.nrw || t.nrw) ? ' · AdjRW = ipt.adjrw' : ''}`);
+  parts.push(`เฉลี่ยแยกหมวด = ค่าบริการเดียวกันแยกตามหมวด income ของรายการ (รายการที่ไม่มีหมวดใช้หมวดจากทะเบียนยา/เวชภัณฑ์ s_drugitems) ÷ จำนวน${opd ? 'ครั้ง' : ' case'} · แก้การจัดกลุ่มได้ที่ปุ่ม "หมวดค่าใช้จ่าย"`);
   if (state.brkErr) parts.push(state.brkErr);
   if (state.opt.grp === 'cat3') { const ap = (v.A.per && v.A.per.approx) || (v.B.per && v.B.per.approx); if (ap) parts.push('จำนวนคนในหมวด 3 หลักเป็นค่าประมาณ (รวมจากรายรหัส)'); }
   const pe = [v.A.per, v.B.per].find(p => p && p.err); if (pe) parts.push(pe.err);
@@ -1406,7 +1461,7 @@ function breakdownHtml(v, key, A, B) {
     ${rows}
     <tr><td class="l"><b>รวมทุกหมวด</b></td><td></td><td><b>${fmtN(ta)}</b></td><td><b>${fmtN(tb)}</b></td><td>${dlt(pctChg(ta, tb))}</td></tr>
   </tbody></table></div>${incTbl}
-  <p class="mut" style="margin-top:6px">รวมจาก opitemrece.sum_price ของ${ipd ? ' AN ที่จำหน่ายในปี' : ' visit ในปี (ไม่รวมรายการผู้ป่วยใน)'} หารด้วยจำนวน${ipd ? ' case' : 'ครั้ง'} — อาจต่างจากยอด ${ipd ? 'an_stat' : 'vn_stat'}.income เล็กน้อย</p>`;
+  <p class="mut" style="margin-top:6px">รวมจาก opitemrece.sum_price ของ${ipd ? ' AN ที่จำหน่ายในปี' : ' visit ในปี (ไม่รวมรายการผู้ป่วยใน)'} หารด้วยจำนวน${ipd ? ' case' : 'ครั้ง'} — แหล่งเดียวกับค่าบริการรวม ผลรวมทุกหมวดจึงเท่ากับเฉลี่ยต่อ${ipd ? ' case' : 'ครั้ง'}</p>`;
 }
 
 // ---------- ตั้งค่า: หมวด income ของ HOSxP → กลุ่มค่าใช้จ่าย
@@ -1447,6 +1502,21 @@ function saveGrp() {
 }
 
 // ============================================================ ส่งออก
+// PDF: ใช้ตัวพิมพ์ของเบราว์เซอร์ (ภาษาไทยถูกต้องเสมอ ไม่ต้องโหลดไลบรารีจากอินเทอร์เน็ต)
+// ตั้งชื่อหน้าเป็นชื่อไฟล์ที่ต้องการ เพราะ Chrome/Edge ใช้ document.title เป็นชื่อไฟล์ PDF ตั้งต้น
+function exportPdf() {
+  const v = state.view; if (!v) return;
+  const name = `${TOP_N} อันดับโรค ${metricWord()} ${v.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} ${yearLabel(v.A.yk, true)}-${v.B.yk.slice(2)}${state.demo ? ' (ข้อมูลจำลอง)' : ''}`;
+  const old = document.title;
+  const t = $('toast');
+  t.textContent = 'ในหน้าต่างพิมพ์ เลือกปลายทาง "บันทึกเป็น PDF" (Save as PDF) แล้วกดบันทึก';
+  t.hidden = false;
+  clearTimeout(exportPdf.t); exportPdf.t = setTimeout(() => { t.hidden = true; }, 8000);
+  const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  document.title = name;
+  setTimeout(() => window.print(), 60);      // ให้ข้อความแนะนำขึ้นก่อนหน้าต่างพิมพ์
+}
 function exportCsv() {
   const v = state.view; if (!v) return;
   const ipd = v.type === 'ipd', per = ipd ? 'case' : 'ครั้ง';
@@ -1622,14 +1692,14 @@ function demoEnsure(type, yks) {
       if (!n) return;
       const avg = d[4] * (1 + 0.055 * yrs) * (0.88 + 0.24 * r());
       const np = n - Math.round(n * 0.03 * r());
-      if (type === 'opd') rows.push([d[0], n, np, Math.round(n * avg * 100) / 100, Math.round(avg * (1.8 + 2.5 * r())), 0, 0]);
-      else rows.push([d[0], n, np, Math.round(n * avg * 100) / 100, Math.round(avg * (2 + 3 * r())), Math.round(n * d[5] * (0.8 + 0.4 * r())), n * d[6] * (0.9 + 0.2 * r())]);
+      if (type === 'opd') rows.push([d[0], n, np, Math.round(n * avg * 100) / 100, Math.round(avg * (1.8 + 2.5 * r())), 0, 0, 0]);
+      else rows.push([d[0], n, np, Math.round(n * avg * 100) / 100, Math.round(avg * (2 + 3 * r())), Math.round(n * d[5] * (0.8 + 0.4 * r())), n * d[6] * (0.9 + 0.2 * r()), n]);
     });
     // รหัสค่าใช้จ่ายต่ำจำนวนมาก + pdx ว่าง
     for (let i = 0; i < 60; i++) {
       const n = Math.round((type === 'opd' ? 120 : 6) * r()) + 1;
       const avg = (type === 'opd' ? 350 : 6000) * (0.5 + r());
-      rows.push([`R${String(10 + i).padStart(2, '0')}${i % 10}`, n, n, n * avg, avg * 2, type === 'ipd' ? n * 3 : 0, type === 'ipd' ? n * 0.6 : 0]);
+      rows.push([`R${String(10 + i).padStart(2, '0')}${i % 10}`, n, n, n * avg, avg * 2, type === 'ipd' ? n * 3 : 0, type === 'ipd' ? n * 0.6 : 0, type === 'ipd' ? n : 0]);
     }
     rows.push(['', Math.round((type === 'opd' ? 180 : 3) * (0.5 + r())), 0, 0, 0, 0, 0]);
     state.mon.set(key, rows);
@@ -1638,8 +1708,10 @@ function demoEnsure(type, yks) {
     rows.forEach(row => {
       if (!row[0]) return;
       const w = DEMO_W[prof.get(row[0]) || (type === 'opd' ? 'drug' : 'med')], tw = w.reduce((t, x) => t + x, 0);
-      const m = new Map();
-      DEMO_INC.forEach(([g], i) => { if (w[i]) m.set(g, Math.round(row[3] * 0.985 * w[i] / tw * (0.85 + 0.3 * r()) * 100) / 100); });
+      // แบ่งยอดของโรคตามน้ำหนัก (+สุ่มเล็กน้อย) แล้วปรับให้รวมกันได้เท่าค่าบริการรวมพอดี เหมือนข้อมูลจริงที่มาจากแหล่งเดียวกัน
+      const parts = DEMO_INC.map(([g], i) => [g, w[i] ? w[i] / tw * (0.85 + 0.3 * r()) : 0]).filter(x => x[1] > 0);
+      const sp = parts.reduce((t, x) => t + x[1], 0), m = new Map();
+      parts.forEach(([g, x]) => m.set(g, row[3] * x / sp));
       e.by.set(row[0], m); e.got.add(row[0]);
     });
     state.brkSeen.add(key);
@@ -1731,6 +1803,7 @@ function init() {
   $('btnRetry').addEventListener('click', () => load(false));
   $('btnCsv').addEventListener('click', exportCsv);
   $('btnPrint').addEventListener('click', () => window.print());
+  $('btnPdf').addEventListener('click', exportPdf);
   $('btnSid').addEventListener('click', () => showConn('เชื่อมต่อ BMS Session', 'วาง BMS session ID จาก HOSxP (ข้อมูลของฐานเดิมที่ดึงไว้แล้วจะถูกใช้ซ้ำ)'));
   $('btnTheme').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
