@@ -405,7 +405,7 @@ summary { cursor: pointer; color: var(--ink-2); }
    ข้อจำกัด tunnel: ห้าม DISTINCT (ใช้ GROUP BY), URL ไม่เกิน ~2000 ตัวอักษร */
 const APP_NAME = 'BMS-Top20DiagCost', APP_VERSION = '1.0.0';
 const PASTEJSON_URL = 'https://hosxp.net/phapi/PasteJSON';
-const SID_PARAM = 'bms-session-id', LS_SID = 'top20dx.sid', LS_THEME = 'top20dx.theme', LS_OPT = 'top20dx.opt2', LS_NAMES = 'top20dx.names.', LS_GMAP = 'top20dx.gmap.';
+const SID_PARAM = 'bms-session-id', LS_SID = 'top20dx.sid', LS_THEME = 'top20dx.theme', LS_OPT = 'top20dx.opt2', LS_NAMES = 'top20dx.names.', LS_GMAP = 'top20dx.gmap.', LS_SPAN = 'top20dx.span.';
 const TIMEOUT_MS = 90000, URL_MAX = 2000, TOP_N = 20, POOL = 3, SETTLE_DAYS = 45, CACHE_V = 'v2';   // v2 = เงินจาก opitemrece + IPD จาก ipt (ไม่ใช้ค่าที่จำไว้จากรุ่น v1)
 const MON_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 // ค่าเริ่มต้นตามโจทย์: 20 อันดับโรคที่ค่าบริการรวมต่อปีสูงสุด
@@ -555,6 +555,8 @@ const isAuthErr = r => !!r && !r.network && (r.MessageCode === 401 || /authoriz/
 const ok = r => !!r && r.MessageCode === 200 && Array.isArray(r.data);
 function explain(r) {
   if (!r) return 'ไม่ทราบสาเหตุ';
+  if (r.slow) return `ฐาน HOSxP ประมวลผลไม่ทันเวลาที่ tunnel รอ (ตัดที่ ~${Math.max(1, Math.round((r.el || 0) / 1000))} วินาที)`
+    + (r.floor ? ` แม้แบ่งเหลือ${r.floor}แล้ว` : '');
   if (r.network) {
     return location.protocol === 'file:'
       ? 'ส่งคำสั่งไม่ได้ เพราะเปิดไฟล์ตรงจากดิสก์ — ใช้ start.bat แล้วเปิด http://localhost:8807/index.html'
@@ -564,6 +566,11 @@ function explain(r) {
   return `${r.MessageCode}: ${r.Message || 'ผิดพลาด'}`;
 }
 const BUSY_CODES = [409, 501, 503, 504];
+// คำสั่งที่ล้มหลังรอนานเกิน SLOW_MS = ฐานประมวลผลไม่ทันเวลาที่ tunnel รอ (หาดใหญ่ตัดที่ ~10 วินาที แล้วตอบแบบไม่มี
+// CORS header เบราว์เซอร์จึงฟ้องเป็น CORS) → ห้ามส่งคำสั่งเดิมซ้ำ (เพิ่มโหลดฐาน production เปล่า ๆ) ให้คนเรียกแบ่งช่วงให้เล็กลงแทน
+const SLOW_MS = 8000, SLOW_RE = /statement timeout|canceling statement|timed? ?out|หมดเวลา/i;
+const isSlow = (r, el) => !ok(r) && !isAuthErr(r) && (SLOW_RE.test(String(r.Message || ''))
+  || (el >= SLOW_MS && (r.network || r.empty || r.nonJson || [502, 503, 504, 524].includes(r.http))));
 const SQL_ERR_RE = /does not exist|doesn'?t exist|unknown (column|table|field)|no such (column|table)|syntax error|undefined (column|table|function)|ambiguous|validation|function .* does not/i;
 // ส่งพร้อมกันได้ไม่เกิน POOL คำสั่ง
 let active = 0; const waiting = [];
@@ -585,7 +592,10 @@ async function runSql(text) {
   if (target.length > URL_MAX) return { MessageCode: 414, Message: `คำสั่งยาว ${target.length} ตัวอักษร เกินที่ tunnel รับได้` };
   let r;
   for (let a = 0; ; a++) {
+    const t0 = Date.now();
     r = await fetchJson(proxied(target), { Authorization: `Bearer ${state.conn.authKey}` });
+    const el = Date.now() - t0;
+    if (isSlow(r, el)) { r.slow = true; r.el = el; break; }
     const busy = !isAuthErr(r) && !SQL_ERR_RE.test(String(r.Message || ''))
       && (r.empty || BUSY_CODES.includes(r.MessageCode) || BUSY_CODES.includes(r.http) || (r.network && a < 2));
     if (!busy || a >= 3) break;
@@ -601,6 +611,71 @@ async function pool(items, n, fn) {
   const worker = async () => { while (i < items.length) { const it = items[i++]; try { await fn(it); } catch (e) { errs.push(e); } } };
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
   if (errs.length) throw errs[0];
+}
+
+// ============================================================ แบ่งคำสั่งที่ช้าเกิน
+// ใช้กับคำสั่งที่ผลรวมข้ามช่วงได้เท่านั้น (ผลรวม / ค่าสูงสุด ต่อรหัสโรค) — คนเรียกเก็บผลไว้ชั่วคราว
+// แล้วค่อยใช้เมื่อสำเร็จครบทุกช่วง (ล้มกลางทางต้องทิ้งทั้งหมด ไม่งั้นลองใหม่แล้วยอดซ้อน)
+const dayCount = (a, b) => Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 864e5) + 1;
+// จำนวนวันต่อคำสั่งที่ฐานนี้ตอบทัน (จำในเครื่องแยกฐาน) — เดือนถัดไปเริ่มที่ขนาดนี้เลย ไม่ต้องรอโดนตัดซ้ำทุกเดือน
+function spanOf(k) {
+  if (!state.span || state.span.db !== state.db) {
+    let v = {}; try { v = JSON.parse(lsGet(LS_SPAN + state.db) || '{}') || {}; } catch {}
+    state.span = { db: state.db, v };
+  }
+  return state.span.v[k] || 31;
+}
+function spanSet(k, n) {
+  if (n >= spanOf(k)) return;
+  state.span.v[k] = n;
+  lsSet(LS_SPAN + state.db, JSON.stringify(state.span.v));
+}
+const spanNote = k => { const n = spanOf(k); return n < 31 ? ` (HOSxP ตอบช้า แบ่งคำสั่งเป็นช่วงละ ${n} วัน)` : ''; };
+// ช่วงวันที่ rg = { from, to } → คำสั่งละ spanOf(sk) วัน ช่วงที่ยังช้าผ่าครึ่งไปเรื่อย ๆ จนเหลือวันละคำสั่ง
+// สำเร็จทุกช่วง → null · ล้ม → ผลของคำสั่งที่ล้ม
+async function byDays(sk, rg, build, each) {
+  const span = spanOf(sk);
+  for (let a = rg.from; a <= rg.to; a = addDays(a, span)) {
+    const b = addDays(a, span - 1);
+    const r = await byDaysPart(sk, a, b < rg.to ? b : rg.to, build, each);
+    if (r) return r;
+  }
+  return null;
+}
+async function byDaysPart(sk, a, b, build, each) {
+  const r = await sql(build({ from: a, to: b }));
+  if (ok(r)) { each(r.data); return null; }
+  const n = dayCount(a, b);
+  if (!r.slow) return r;
+  if (n < 2) { r.floor = 'วันละคำสั่ง'; return r; }
+  const h = Math.floor(n / 2);
+  spanSet(sk, h);
+  console.info(`[sql] ช้าเกิน ${a}..${b} (${n} วัน) → แบ่งเป็น ${h} + ${n - h} วัน`);
+  return (await byDaysPart(sk, a, addDays(a, h - 1), build, each)) || byDaysPart(sk, addDays(a, h), b, build, each);
+}
+// นับคน (HN ไม่ซ้ำ) แบ่งตามช่วง HN แทนช่วงวันที่ — คนหนึ่งอยู่ได้ช่วงเดียว ผลแต่ละช่วงจึงบวกกันได้ไม่นับซ้ำ
+// (แบ่งตามวันที่ไม่ได้: คนที่มาหลายเดือนจะถูกนับหลายครั้ง)
+// เริ่มทั้งปีคำสั่งเดียว ช้าเกิน → 11 ช่วงตามหลักถัดไปของ HN (ต่ำกว่า "0", 0…9) ช่วงที่ยังช้าแบ่งต่ออีกหลัก
+// build(cond) ต้องเติม cond (" AND hn >= …") ต่อท้าย WHERE ได้ · ยอมให้ช้าได้ HN_SLOW_MAX ครั้งต่องาน กันยิงฐานถี่เกิน
+const HN_SLOW_MAX = 12, HN_DEPTH_MAX = 4;
+async function byHn(col, build, each, budget = { slow: 0 }, lo = null, hi = null, depth = 0) {
+  const cond = (lo != null ? ` AND ${col} >= ${sq(lo)}` : '') + (hi != null ? ` AND ${col} < ${sq(hi)}` : '');
+  const r = await sql(build(cond));
+  if (ok(r)) { each(r.data); return null; }
+  if (!r.slow) return r;
+  const P = lo || '';
+  const cuts = '0123456789'.split('').map(d => P + d).filter(x => (lo == null || x > lo) && (hi == null || x < hi));
+  if (depth >= HN_DEPTH_MAX || ++budget.slow > HN_SLOW_MAX || !cuts.length) { r.floor = 'ช่วง HN ย่อย'; return r; }
+  const bounds = [lo, ...cuts, hi];
+  const kids = bounds.slice(0, -1).map((x, i) => [x, bounds[i + 1]]);
+  console.info(`[sql] นับคนช้าเกิน HN ${lo ?? '…'}–${hi ?? '…'} → แบ่ง ${kids.length} ช่วง`);
+  let fail = null;
+  await pool(kids, POOL, async ([x, y]) => {
+    if (fail) return;
+    const e = await byHn(col, build, each, budget, x, y, depth + 1);
+    if (e && !fail) fail = e;
+  });
+  return fail;
 }
 
 // ============================================================ โครงสร้างตาราง
@@ -666,10 +741,18 @@ async function fetchMonth(type, mo) {
       const c = await idb.get(cacheK);
       if (c && Array.isArray(c.rows)) { state.mon.set(key, c.rows); return 'cache'; }
     }
-    const r = await sql(monthSql(type, mo));
-    if (!ok(r)) throw new Error(`${type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} เดือน ${MON_TH[mo.m - 1]} ${Number(mo.ym.slice(0, 4)) + 543}: ${explain(r)}`);
     // [รหัสดิบ, ครั้ง, ครั้งที่มีค่าบริการ, บาท, สูงสุด, วันนอน, ผลรวม AdjRW, จำนวน AN ที่มี AdjRW]
-    const rows = r.data.map(x => [str(val(x, 'c')), num(val(x, 'n')), num(val(x, 'np')), num(val(x, 's')), num(val(x, 'mx')), num(val(x, 'los')), num(val(x, 'rw')), num(val(x, 'nrw'))]);
+    // ฐานใหญ่ตอบทั้งเดือนไม่ทัน → byDays แบ่งช่วงวันที่ แล้วรวมแถวของรหัสเดียวกัน (บวก ยกเว้น "สูงสุด" ใช้ค่ามากสุด)
+    const acc = new Map();
+    const r = await byDays(`${type}|m`, mo, rg => monthSql(type, rg), data => data.forEach(x => {
+      const row = [str(val(x, 'c')), num(val(x, 'n')), num(val(x, 'np')), num(val(x, 's')), num(val(x, 'mx')), num(val(x, 'los')), num(val(x, 'rw')), num(val(x, 'nrw'))];
+      const p = acc.get(row[0]);
+      if (!p) { acc.set(row[0], row); return; }
+      [1, 2, 3, 5, 6, 7].forEach(i => { p[i] += row[i]; });
+      p[4] = Math.max(p[4], row[4]);
+    }));
+    if (r) throw new Error(`${type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} เดือน ${MON_TH[mo.m - 1]} ${Number(mo.ym.slice(0, 4)) + 543}: ${explain(r)}`);
+    const rows = [...acc.values()];
     state.mon.set(key, rows);
     if (settled(mo.to)) idb.set(cacheK, { rows, at: Date.now() });
     return 'net';
@@ -693,24 +776,19 @@ async function fetchPersons(type, yk, grp) {
     const expr = grp === 'cat3' ? `LEFT(${S.dx}, 3)` : S.dx;
     // วินิจฉัยผู้ป่วยในเป็น subquery → ห่อด้วยตารางย่อยก่อน GROUP BY
     const q = cond => `SELECT c, COUNT(*) AS p FROM (SELECT b.c, b.hn FROM (SELECT ${expr} AS c, ${S.hn} AS hn FROM ${S.from}${cond}) b GROUP BY b.c, b.hn) t GROUP BY c`;
-    let r = await sql(q(''));
-    if (ok(r)) r.data.forEach(x => add(val(x, 'c'), num(val(x, 'p'))));
-    else if (grp === 'cat3') {
+    // ทั้งปีคำสั่งเดียว · ช้าเกิน → byHn แบ่งตามช่วง HN (เก็บผลไว้ก่อน ใช้เมื่อครบทุกช่วง)
+    const got = [];
+    const r = await byHn(S.hn, q, data => got.push(...data));
+    if (!r) got.forEach(x => add(val(x, 'c'), num(val(x, 'p'))));
+    else if (grp === 'cat3' && !r.slow) {
       // LEFT() ใช้ไม่ได้ → รวมจากรายรหัส (คนที่มีหลายรหัสย่อยในหมวดเดียวกันจะถูกนับซ้ำ จึงเป็นค่าประมาณ)
       const full = await fetchPersons(type, yk, 'full');
       if (full && full.by.size) { full.by.forEach((p, c) => add(c, p)); approx = true; } else failed = true;
-    } else {
-      // ทั้งปีคำสั่งเดียวไม่ผ่าน (ช้าเกิน) → แบ่งตามอักษรแรกของรหัส
-      const parts = [` AND ${S.dx} < 'F'`, ` AND ${S.dx} >= 'F' AND ${S.dx} < 'M'`, ` AND ${S.dx} >= 'M' AND ${S.dx} < 'S'`, ` AND ${S.dx} >= 'S'`];
-      for (const c of parts) {
-        r = await sql(q(c));
-        if (!ok(r)) { failed = true; break; }
-        r.data.forEach(x => add(val(x, 'c'), num(val(x, 'p'))));
-      }
-    }
-    let tot = null;
-    const rt = await sql(`SELECT COUNT(*) AS p FROM (SELECT ${S.hn} AS hn FROM ${S.from} GROUP BY 1) t`);
-    if (ok(rt) && rt.data[0]) tot = num(val(rt.data[0], 'p'));
+    } else failed = true;
+    let tot = null, nt = 0;
+    const rt = await byHn(S.hn, cond => `SELECT COUNT(*) AS p FROM (SELECT ${S.hn} AS hn FROM ${S.from}${cond} GROUP BY 1) t`,
+      data => data.forEach(x => { nt += num(val(x, 'p')); }));
+    if (!rt) tot = nt;
     const v = failed ? { by: new Map(), tot, approx: false, err: 'นับจำนวนผู้ป่วยไม่สำเร็จ: ' + explain(r) } : { by, tot, approx };
     state.per.set(key, v);
     if (canCache && !failed && tot != null) idb.set(cacheK, { by: [...by], tot, approx, at: Date.now() });
@@ -849,9 +927,11 @@ async function doEnsureBreakdown(type, sides, keys, onProgress) {
   try {
     await pool(list, POOL, async t => {
       for (const b of batchByUrl(t.need, c => brkSql(type, t.mo, c))) {
-        const r = await sql(brkSql(type, t.mo, b));
-        if (!ok(r)) throw new Error('แยกหมวดค่าใช้จ่ายไม่สำเร็จ: ' + explain(r));
-        r.data.forEach(x => {
+        // ช้าเกิน → แบ่งช่วงวันที่ (ผลเป็นผลรวมต่อ รหัส×หมวด บวกข้ามช่วงได้) · เก็บไว้ก่อน ใช้เมื่อครบทุกช่วง
+        const got = [];
+        const r = await byDays(`${type}|b`, t.mo, rg => brkSql(type, rg, b), data => got.push(...data));
+        if (r) throw new Error('แยกหมวดค่าใช้จ่ายไม่สำเร็จ: ' + explain(r));
+        got.forEach(x => {
           const raw = str(val(x, 'c')), g = str(val(x, 'g'));
           let m = t.e.by.get(raw);
           if (!m) t.e.by.set(raw, m = new Map());
@@ -984,7 +1064,7 @@ async function load(force) {
         const how = await fetchMonth(type, m);
         if (how === 'net') net++;
         done++;
-        if (token === state.token) { progress(done, need.length, `กำลังดึงยอด${lbl} ${done}/${need.length} เดือน…`); if (done % 3 === 0) renderSoon(); }
+        if (token === state.token) { progress(done, need.length, `กำลังดึงยอด${lbl} ${done}/${need.length} เดือน…${spanNote(`${type}|m`)}`); if (done % 3 === 0) renderSoon(); }
       });
     } catch (e) { state.err = e.message; }
     if (net) state.loadedAt = new Date();
@@ -1016,7 +1096,7 @@ async function runBreakdown(token) {
   progress(0, 1, 'กำลังแยกหมวดค่าใช้จ่าย (ยา / เวชภัณฑ์ / Lab / X-ray / หัตถการ)…');
   const r = await ensureBreakdown(v.type, [v.A, v.B], keys, (d, n) => {
     if (token !== state.token) return;
-    progress(d, n, `กำลังแยกหมวดค่าใช้จ่าย ${d}/${n} เดือน…`);
+    progress(d, n, `กำลังแยกหมวดค่าใช้จ่าย ${d}/${n} เดือน…${spanNote(`${v.type}|b`)}`);
     if (d % 4 === 0) renderSoon();
   });
   state.brkErr = r.err || '';
