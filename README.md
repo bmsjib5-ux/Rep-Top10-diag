@@ -10,8 +10,11 @@ Dashboard เปรียบเทียบ 2 ปี (ค่าเริ่ม�
    หรือส่งมากับลิงก์ `http://localhost:8807/index.html?bms-session-id=<ID>`
 3. อยากให้เครื่องอื่นเปิดได้: รัน `Enable-LAN.bat` ครั้งเดียว (ขอสิทธิ์ admin)
 
+หรือเปิดออนไลน์ไม่ต้องรันอะไร: https://bmsjib5-ux.github.io/Rep-Top10-diag/
+(ต่อ HOSxP ตรงจากเบราว์เซอร์ ข้อมูลไม่ผ่านเซิร์ฟเวอร์ GitHub · ส่ง session มากับลิงก์ได้ `?bms-session-id=<ID>`)
+
 ห้ามเปิด index.html ด้วยการดับเบิลคลิก (file://) — tunnel ของ HOSxP ไม่รับ
-ดูตัวอย่างโดยไม่ต่อฐาน: `http://localhost:8807/index.html?demo=1`
+ดูตัวอย่างโดยไม่ต่อฐาน: https://bmsjib5-ux.github.io/Rep-Top10-diag/?demo=1
 
 ## สิ่งที่แสดง
 

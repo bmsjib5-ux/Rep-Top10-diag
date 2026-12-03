@@ -518,9 +518,10 @@ const idb = (() => {
 const ckey = (...p) => [CACHE_V, state.db, ...p].join('|');
 
 // ============================================================ SESSION + SQL
-// เปิดผ่าน start.bat (http://localhost หรือ IP) → ส่งผ่าน /proxy เพราะ tunnel ไม่ตอบ CORS
+// เปิดผ่าน start.bat (http://localhost หรือ IP) → ส่งผ่าน /proxy ของ serve.py
+// เปิดจาก GitHub Pages (ไม่มี /proxy) → ยิงตรง: PasteJSON และ tunnel ตอบ CORS ให้ github.io (ทดสอบ 3/12/2569)
 function proxied(u) {
-  const direct = location.protocol === 'file:' || /(^|\.)hosxp\.net$/i.test(location.hostname);
+  const direct = location.protocol === 'file:' || /(^|\.)(hosxp\.net|github\.io)$/i.test(location.hostname);
   return direct ? u : `${location.origin}/proxy?url=${encodeURIComponent(u)}`;
 }
 async function fetchJson(url, headers) {
