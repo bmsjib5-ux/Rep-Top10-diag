@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 อันดับโรค ค่าบริการรวมต่อปีสูงสุด</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f5f3; --surface: #ffffff; --surface-2: #f8f9f7; --line: #e2e5df; --line-2: #cfd4cb;
+  --ink: #171a16; --ink-2: #4b5248; --ink-3: #697165;
+  --brand: #0f6b5c; --brand-ink: #ffffff; --ring: #0f6b5c;
+  /* สีข้อมูล: ปีเทียบ = ส้ม, ปีหลัก = น้ำเงิน (ผ่าน validate_palette ทั้งโหมดสว่าง/มืด) */
+  --ya: #f47230; --yb: #257de0;
+  --grid: #e7e7e7; --axis: #c2c2c2; --track: #eef0ec;
+  --err: #c43c3c; --err-bg: #fdecec;
+  --shadow: 0 1px 2px rgba(20,30,20,.06), 0 4px 14px rgba(20,30,20,.05);
+  --r: 12px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121412; --surface: #1b1e1b; --surface-2: #222622; --line: #2e332e; --line-2: #3d443d;
+  --ink: #eef1ec; --ink-2: #b9c0b5; --ink-3: #8f978b;
+  --brand: #3fb8a3; --brand-ink: #06231e; --ring: #3fb8a3;
+  --ya: #e76624; --yb: #338ced;
+  --grid: #303030; --axis: #474747; --track: #262a26;
+  --err: #ef6a6a; --err-bg: #3a1c1c;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.5 "Noto Sans Thai", "Leelawadee UI", "Segoe UI", Tahoma, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+.ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- header ---------- */
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1560px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; flex: none; }
+.logo .ic { width: 22px; height: 22px; }
+.ttl { min-width: 0; flex: 1 1 260px; }
+.ttl h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.ttl p { margin: 0; color: var(--ink-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.pri { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.btn.icon { width: 38px; padding: 0; justify-content: center; }
+.pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); max-width: 300px; }
+.pill span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.pill.ok .dot { background: #0aac23; } .pill.warn .dot { background: #f2a600; } .pill.err .dot { background: var(--err); }
+.pill.spin .dot { border-radius: 2px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- filters ---------- */
+main { max-width: 1560px; margin: 0 auto; padding: 14px 20px 40px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; box-shadow: var(--shadow); }
+.f { display: flex; flex-direction: column; gap: 4px; }
+.f > .lb { font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; background: var(--surface); }
+.seg button { min-height: 36px; padding: 0 12px; border: 0; background: none; cursor: pointer; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.seg.big button { min-height: 40px; padding: 0 16px; font-size: 15.5px; }
+select, input[type="number"], input[type="text"] { height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); }
+input[type="number"] { width: 84px; }
+.yrs { display: flex; align-items: center; gap: 8px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.a { background: var(--ya); } .sw.b { background: var(--yb); }
+.chk { display: inline-flex; gap: 7px; align-items: center; min-height: 36px; cursor: pointer; font-size: 14px; }
+.chk input { width: 16px; height: 16px; accent-color: var(--brand); }
+.prog { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.prog progress { flex: 0 1 280px; height: 8px; accent-color: var(--brand); }
+.alert { margin-top: 10px; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: var(--r); border: 1px solid var(--err); background: var(--err-bg); }
+.alert .ic { color: var(--err); width: 20px; height: 20px; }
+.alert span { flex: 1; }
+
+/* ---------- KPIs ---------- */
+.kpis { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; box-shadow: var(--shadow); min-width: 0; }
+.kpi .lb { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+.kpi .big { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; white-space: nowrap; }
+.kpi .big small { font-size: 14px; font-weight: 500; color: var(--ink-3); margin-left: 4px; letter-spacing: 0; }
+.kpi .big .sw { width: 10px; height: 10px; margin-right: 8px; vertical-align: 6px; }
+.kpi .sub { font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dl { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.dl .ic { width: 14px; height: 14px; }
+
+/* ---------- ranked panels ---------- */
+.panels { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; transition: opacity .2s; }
+.busy .panels, .busy .kpis, .busy .tcard { opacity: .55; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
+.ph { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ph h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.ph .mut { font-size: 12.5px; }
+.mut { color: var(--ink-3); }
+ol.rl { list-style: none; margin: 0; padding: 6px 8px 10px; }
+.rk { width: 100%; display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; grid-template-areas: "no dx mv" "no br br"; column-gap: 8px; row-gap: 3px; align-items: center; text-align: left; padding: 7px 8px; border: 0; border-radius: 9px; background: none; cursor: pointer; }
+.rk:hover, .rk.hl { background: var(--surface-2); }
+.rk.hl { box-shadow: inset 0 0 0 1px var(--line-2); }
+.rk .no { grid-area: no; align-self: start; font-weight: 700; font-size: 15px; color: var(--ink-2); text-align: right; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.rk .dx { grid-area: dx; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+.rk .cd { font-weight: 700; font-size: 14.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rk .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.rk .nm small { color: var(--ink-3); font-size: 12.5px; margin-left: 6px; }
+.rk .mv { grid-area: mv; font-size: 12px; color: var(--ink-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; }
+.rk .mv .ic { width: 13px; height: 13px; }
+.rk .mv.new { border: 1px solid var(--line-2); border-radius: 6px; padding: 0 6px; font-weight: 600; }
+.rk .br { grid-area: br; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.track { flex: 1 1 auto; height: 10px; min-width: 40px; position: relative; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.a .fill, .fill.a { background: var(--ya); } .b .fill, .fill.b { background: var(--yb); }
+.rk .v { font-weight: 700; font-size: 15px; white-space: nowrap; min-width: 6.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.rk .n { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; min-width: 7.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.empty { padding: 40px 20px; text-align: center; color: var(--ink-3); }
+.empty .ic { width: 30px; height: 30px; display: block; margin: 0 auto 8px; }
+
+/* ---------- table ---------- */
+.tcard { margin-top: 12px; }
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+.rt { min-width: 1320px; font-size: 14px; }
+caption { text-align: left; padding: 12px 16px 8px; font-weight: 700; font-size: 16px; }
+caption .sw { margin-right: 8px; vertical-align: -1px; }
+caption .mut { font-weight: 400; font-size: 12.5px; margin-left: 8px; }
+td.gc { color: var(--ink-2); }
+td.gc.gmax { color: var(--ink); font-weight: 700; }
+.gc0 { border-left: 1px solid var(--line); }
+tbody tr.none { cursor: default; }
+tbody tr.none:hover { background: none; }
+tbody tr.none td.empty { text-align: center; white-space: normal; }
+tfoot td { padding: 8px 10px; text-align: right; white-space: nowrap; font-weight: 700; background: var(--surface-2); border-top: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
+tfoot td.l { text-align: left; }
+thead th { text-align: right; font-size: 12.5px; font-weight: 600; color: var(--ink-3); background: var(--surface-2); padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: bottom; }
+thead th.l { text-align: left; }
+thead th.grp { text-align: center; color: var(--ink-2); font-size: 13px; border-bottom: 1px solid var(--line-2); }
+thead th.grp .sw { vertical-align: -1px; margin-right: 6px; }
+thead th:has(> button) { padding: 0; }
+th button { all: unset; box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; gap: 4px; width: 100%; min-height: 34px; padding: 7px 10px; cursor: pointer; }
+th.l button { justify-content: flex-start; }
+th button:hover { color: var(--ink); }
+th button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+th button .ic { width: 12px; height: 12px; opacity: 0; }
+th[aria-sort] button { color: var(--ink); }
+th[aria-sort] button .ic { opacity: 1; }
+th[aria-sort="descending"] button .ic { transform: rotate(180deg); }
+tbody td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tbody td.l { text-align: left; }
+tbody td.nm { white-space: normal; min-width: 260px; max-width: 420px; }
+tbody td.nm small { display: block; color: var(--ink-3); font-size: 12.5px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr:last-child td { border-bottom: 0; }
+.sepa { border-left: 1px solid var(--line); }
+.dim { color: var(--ink-3); }
+.foot { margin-top: 12px; color: var(--ink-3); font-size: 12.5px; display: flex; gap: 6px 16px; flex-wrap: wrap; }
+
+/* ---------- dialogs ---------- */
+dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); width: min(940px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+dialog::backdrop { background: rgba(15,20,15,.5); }
+dialog.sm { width: min(560px, calc(100vw - 24px)); }
+.dlg { padding: 20px 22px 22px; }
+.dlg h2 { margin: 0 0 2px; font-size: 19px; display: flex; align-items: center; gap: 8px; padding-right: 44px; }
+.dlg .x { position: absolute; top: 14px; right: 14px; }
+.dlg p { margin: 0 0 12px; color: var(--ink-2); }
+.dlg h3 { font-size: 14.5px; margin: 18px 0 6px; color: var(--ink-2); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fld { margin: 14px 0; }
+.fld label { display: block; font-weight: 600; margin-bottom: 6px; }
+.fld input { width: 100%; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.err { color: var(--err); font-weight: 600; }
+.dt { font-size: 14px; }
+.dt th, .dt td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dt th { background: var(--surface-2); color: var(--ink-3); font-weight: 600; font-size: 12.5px; }
+.dt .l { text-align: left; }
+.dt tbody tr { cursor: default; }
+.dt tbody tr:hover { background: none; }
+.legend { display: inline-flex; gap: 14px; font-size: 13px; color: var(--ink-2); font-weight: 400; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart svg:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px; font-size: 13px; box-shadow: var(--shadow); white-space: nowrap; z-index: 2; }
+.tip b { display: block; margin-bottom: 2px; }
+.tip div { display: flex; align-items: center; gap: 6px; }
+.mini { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
+.mini .track { height: 7px; }
+details { margin-top: 6px; font-size: 13.5px; }
+summary { cursor: pointer; color: var(--ink-2); }
+
+@media (max-width: 1100px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .top-in, main { padding-left: 12px; padding-right: 12px; }
+  .kpi .big { font-size: 24px; }
+  .rk .n { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff; font-size: 11px; }
+  .top { position: static; border: 0; }
+  .acts, .filters, .prog, .alert, .pill, #btnTheme { display: none !important; }
+  .busy .panels, .busy .kpis, .busy .tcard { opacity: 1; }
+  .card, .kpi { box-shadow: none; break-inside: avoid; }
+  .panels { grid-template-columns: 1fr 1fr; }
+  .rt { min-width: 0; font-size: 9.5px; }
+  .tcard { break-before: page; }
+  .tw { overflow: visible; }
+  .rk { padding: 3px 6px; }
+  #printInfo { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16h4"/><path d="M7 12h8"/><path d="M7 8h12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><svg class="ic"><use href="#i-chart"/></svg></div>
+    <div class="ttl">
+      <h1 id="hdrTitle">20 อันดับโรค ค่าบริการรวมต่อปีสูงสุด</h1>
+      <p id="hdrSub">HOSxP · เชื่อมต่อผ่าน BMS Session</p>
+    </div>
+    <span class="pill" id="statusPill" role="status"><span class="dot"></span><span id="statusText">ยังไม่ได้เชื่อมต่อ</span></span>
+    <div class="acts row">
+      <button class="btn" id="btnRefresh" type="button" title="ดึงข้อมูลชุดที่แสดงอยู่ใหม่จาก HOSxP (ไม่ใช้ข้อมูลที่จำไว้)"><svg class="ic"><use href="#i-refresh"/></svg>ดึงใหม่</button>
+      <button class="btn" id="btnCsv" type="button" title="ส่งออกเป็นไฟล์ CSV (เปิดด้วย Excel)"><svg class="ic"><use href="#i-down"/></svg>CSV</button>
+      <button class="btn" id="btnPrint" type="button" title="พิมพ์รายงาน"><svg class="ic"><use href="#i-print"/></svg>พิมพ์</button>
+      <button class="btn" id="btnGrp" type="button" title="กำหนดว่าหมวดค่าใช้จ่ายของ HOSxP นับเป็น ยา / เวชภัณฑ์ / Lab / X-ray / หัตถการ / อื่น ๆ"><svg class="ic"><use href="#i-gear"/></svg>หมวดค่าใช้จ่าย</button>
+      <button class="btn" id="btnSid" type="button" title="เปลี่ยน BMS session"><svg class="ic"><use href="#i-link"/></svg>Session</button>
+    </div>
+    <button class="btn icon" id="btnTheme" type="button" title="สลับธีมสว่าง/มืด" aria-label="สลับธีม"><svg class="ic"><use id="themeIc" href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="filters" aria-label="ตัวเลือกรายงาน">
+    <div class="f">
+      <span class="lb">ประเภทผู้ป่วย</span>
+      <div class="seg big" id="segType" role="group" aria-label="ประเภทผู้ป่วย">
+        <button type="button" data-v="opd" aria-pressed="true">ผู้ป่วยนอก (OPD)</button>
+        <button type="button" data-v="ipd" aria-pressed="false">ผู้ป่วยใน (IPD)</button>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lb">ปีที่เปรียบเทียบ</span>
+      <div class="yrs">
+        <span class="sw a" aria-hidden="true"></span><select id="ya" aria-label="ปีที่ 1 (ปีเทียบ)"></select>
+        <span class="mut">กับ</span>
+        <span class="sw b" aria-hidden="true"></span><select id="yb" aria-label="ปีที่ 2 (ปีหลัก)"></select>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lb">การนับปี</span>
+      <div class="seg" id="segYm" role="group" aria-label="การนับปี">
+        <button type="button" data-v="fy" aria-pressed="true">ปีงบประมาณ</button>
+        <button type="button" data-v="cy" aria-pressed="false">ปีปฏิทิน</button>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lb">จัดอันดับตาม</span>
+      <div class="seg" id="segMetric" role="group" aria-label="จัดอันดับตาม">
+        <button type="button" data-v="sum" aria-pressed="true">ค่าบริการรวมต่อปี</button>
+        <button type="button" data-v="avg" aria-pressed="false" id="mAvg">เฉลี่ยต่อครั้ง</button>
+        <button type="button" data-v="pp" aria-pressed="false">เฉลี่ยต่อราย (คน)</button>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lb">รหัส ICD-10</span>
+      <div class="seg" id="segGrp" role="group" aria-label="ระดับรหัสโรค">
+        <button type="button" data-v="full" aria-pressed="true">รายรหัส (E11.9)</button>
+        <button type="button" data-v="cat3" aria-pressed="false">หมวด 3 หลัก (E11)</button>
+      </div>
+    </div>
+    <div class="f">
+      <label class="lb" for="minN" id="minLb">ขั้นต่ำ (ครั้ง/ปี)</label>
+      <input type="number" id="minN" min="1" max="100000" step="1" value="30">
+    </div>
+    <div class="f">
+      <label class="chk"><input type="checkbox" id="exZero"><span>ไม่นับครั้งที่ค่าบริการ 0 บาท</span></label>
+      <label class="chk"><input type="checkbox" id="exZ"><span>ไม่รวมหมวด Z (ตรวจสุขภาพ/ติดตามการรักษา)</span></label>
+    </div>
+  </section>
+
+  <div class="prog" id="prog" hidden><progress id="progBar" max="1" value="0"></progress><span id="progTxt"></span></div>
+  <div class="alert" id="alert" hidden><svg class="ic"><use href="#i-alert"/></svg><span id="alertTxt"></span><button class="btn" type="button" id="btnRetry">ลองใหม่</button></div>
+  <p id="printInfo" hidden></p>
+
+  <section class="kpis" id="kpis" aria-label="สรุปทั้งโรงพยาบาล"></section>
+
+  <section class="panels" aria-label="อันดับโรค">
+    <article class="card a" id="panelA"></article>
+    <article class="card b" id="panelB"></article>
+  </section>
+
+  <div id="tables"></div>
+  <p class="vh" role="status" id="sortStatus"></p>
+
+  <div class="foot" id="foot"></div>
+</main>
+
+<!-- connect -->
+<dialog class="sm" id="dlgConn">
+  <form class="dlg" id="fConn" method="dialog">
+    <h2><svg class="ic"><use href="#i-link"/></svg><span id="connTitle">เชื่อมต่อ BMS Session</span></h2>
+    <p id="connMsg">วาง BMS session ID จาก HOSxP เพื่อดึงข้อมูลค่าบริการตามรหัสวินิจฉัยหลัก</p>
+    <div class="fld">
+      <label for="sid">BMS session ID</label>
+      <input type="text" id="sid" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <button class="btn pri" type="submit" value="go">เชื่อมต่อ</button>
+      <button class="btn" type="button" id="btnDemo">ดูตัวอย่างด้วยข้อมูลจำลอง</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- income → กลุ่มค่าใช้จ่าย -->
+<dialog id="dlgGrp" aria-labelledby="grpTitle">
+  <div class="dlg">
+    <button class="btn icon x" type="button" data-close aria-label="ปิด"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h2 id="grpTitle"><svg class="ic"><use href="#i-gear"/></svg>หมวดค่าใช้จ่าย</h2>
+    <p>หมวดของ HOSxP (ตาราง <code>income</code>) แต่ละหมวดนับเป็นกลุ่มไหนในตาราง · ค่าเริ่มต้นเดาจากชื่อหมวด แก้ได้ · เก็บในเครื่องนี้แยกตามฐานข้อมูล</p>
+    <div class="tw"><table class="dt"><thead><tr><th class="l">รหัส</th><th class="l">ชื่อหมวดใน HOSxP</th><th>ยอดในรายงานนี้ (บาท)</th><th class="l">นับเป็น</th></tr></thead><tbody id="grpBody"></tbody></table></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn pri" type="button" id="grpSave">บันทึก</button>
+      <button class="btn" type="button" id="grpReset">คืนค่าเริ่มต้น (เดาจากชื่อ)</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- detail -->
+<dialog id="dlgDet" aria-labelledby="detTitle">
+  <div class="dlg">
+    <button class="btn icon x" type="button" id="detClose" aria-label="ปิด"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h2 id="detTitle"></h2>
+    <p id="detSub" class="mut"></p>
+    <div id="detBody"></div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+/* 20 อันดับโรคที่ค่าบริการสูงสุดต่อครั้ง (OPD) / ต่อ case (IPD) จาก HOSxP ผ่าน BMS Session
+   ผู้ป่วยนอก: vn_stat (vstdate, pdx, income) — 1 แถว = 1 ครั้งบริการ
+   ผู้ป่วยใน : an_stat (dchdate, pdx, income, admdate=วันนอน, adjrw) — 1 แถว = 1 case นับตามวันจำหน่าย
+   ดึงเป็นยอดรวมรายเดือนแยกตาม pdx (คำตอบ /api/sql เกิน ~1.2 MB ถูกตัดเงียบ ๆ) แล้วรวมเป็นปีในเบราว์เซอร์
+   ข้อจำกัด tunnel: ห้าม DISTINCT (ใช้ GROUP BY), URL ไม่เกิน ~2000 ตัวอักษร */
+const APP_NAME = 'BMS-Top20DiagCost', APP_VERSION = '1.0.0';
+const PASTEJSON_URL = 'https://hosxp.net/phapi/PasteJSON';
+const SID_PARAM = 'bms-session-id', LS_SID = 'top20dx.sid', LS_THEME = 'top20dx.theme', LS_OPT = 'top20dx.opt2', LS_NAMES = 'top20dx.names.', LS_GMAP = 'top20dx.gmap.';
+const TIMEOUT_MS = 90000, URL_MAX = 2000, TOP_N = 20, POOL = 3, SETTLE_DAYS = 45, CACHE_V = 'v1';
+const MON_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+// ค่าเริ่มต้นตามโจทย์: 20 อันดับโรคที่ค่าบริการรวมต่อปีสูงสุด
+const DEF_OPT = { type: 'opd', ya: 2568, yb: 2569, ym: 'fy', grp: 'full', metric: 'sum', min: { opd: 30, ipd: 5 }, exZero: false, exZ: false };
+// กลุ่มค่าใช้จ่ายที่แสดงต่อโรค (เฉลี่ยต่อครั้ง/case) — หมวด income ของ HOSxP ถูกจัดเข้ากลุ่มเหล่านี้
+const GROUPS = [
+  { k: 'drug', lb: 'ค่ายา' }, { k: 'sup', lb: 'เวชภัณฑ์' }, { k: 'lab', lb: 'ค่า Lab' },
+  { k: 'xray', lb: 'ค่า X-ray' }, { k: 'proc', lb: 'ค่าทำหัตถการ' }, { k: 'oth', lb: 'ค่าบริการอื่น ๆ' },
+];
+
+const $ = id => document.getElementById(id);
+const state = {
+  conn: null, user: {}, mkt: '', pg: true, engine: '', db: '', cols: {}, probed: false, demo: false,
+  ipdLos: false, ipdRw: '',
+  mon: new Map(), inflight: new Map(), per: new Map(), names: new Map(), incNames: null,
+  brkM: new Map(), brkSeen: new Set(), brkErr: '', gmap: new Map(),
+  opt: JSON.parse(JSON.stringify(DEF_OPT)),
+  busy: false, err: '', token: 0, loadedAt: null,
+  sortT: {}, tdata: {}, view: null, det: null,
+};
+
+// ============================================================ เครื่องมือทั่วไป
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const str = v => (v == null ? '' : String(v).trim());
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const sq = v => "'" + String(v ?? '').replace(/['\\]/g, '') + "'";
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+const pad = n => String(n).padStart(2, '0');
+const val = (row, key) => row[key] ?? row[key.toUpperCase()];
+const icon = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const nf0 = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('th-TH', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fin = n => n != null && Number.isFinite(n);
+const fmtN = n => fin(n) ? nf0.format(Math.round(n)) : '–';
+const fmtD1 = n => fin(n) ? nf1.format(n) : '–';
+const fmtD2 = n => fin(n) ? nf2.format(n) : '–';
+const fmtMil = n => fin(n) ? (Math.abs(n) >= 1e6 ? nf2.format(n / 1e6) + ' ล้าน' : nf0.format(Math.round(n))) : '–';
+const pctChg = (a, b) => (fin(a) && fin(b) && a > 0) ? (b - a) / a * 100 : null;
+function dlt(p, quiet) {
+  if (!fin(p)) return quiet ? '' : '<span class="dl">–</span>';
+  const ic = p >= 0.05 ? 'up' : p <= -0.05 ? 'dn' : '';
+  return `<span class="dl">${ic ? icon(ic) : ''}${ic === 'up' ? '+' : ''}${nf1.format(ic ? p : 0)}%</span>`;
+}
+// รหัส ICD-10 ใน HOSxP เก็บแบบไม่มีจุด (E119) — ทำให้เป็นรูปเดียวกันก่อนรวม
+const normCode = c => str(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const dispCode = c => (c.length > 3 ? c.slice(0, 3) + '.' + c.slice(3) : c);
+function todayYmd() { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; }
+function addDays(ymd, d) { const t = new Date(ymd + 'T00:00:00'); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; }
+const thShort = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${d} ${MON_TH[m - 1]} ${String(y + 543).slice(2)}`; };
+const curBE = () => new Date().getFullYear() + 543;
+const curFY = () => curBE() + (new Date().getMonth() >= 9 ? 1 : 0);
+const isOpd = () => state.opt.type === 'opd';
+const unitN = t => (t || state.opt.type) === 'opd' ? 'ครั้ง' : 'case';
+const curMin = () => state.opt.min[state.opt.type];
+const ykOf = y => state.opt.ym + y;
+function yearLabel(yk, short) {
+  const be = yk.slice(2);
+  return yk.startsWith('fy') ? (short ? `ปีงบ ${be}` : `ปีงบประมาณ ${be}`) : `ปี ${be}`;
+}
+// ช่วงวันของปี (ตัดไม่ให้เกินวันนี้)
+function yearRange(yk) {
+  const ad = Number(yk.slice(2)) - 543;
+  const r = yk.startsWith('fy') ? { from: `${ad - 1}-10-01`, to: `${ad}-09-30` } : { from: `${ad}-01-01`, to: `${ad}-12-31` };
+  const t = todayYmd();
+  return { from: r.from, to: r.to > t ? t : r.to, partial: r.to > t, future: r.from > t };
+}
+function monthsOf(yk) {
+  const { from } = yearRange(yk), t = todayYmd(), out = [];
+  let y = Number(from.slice(0, 4)), m = Number(from.slice(5, 7));
+  for (let i = 0; i < 12; i++) {
+    const ym = `${y}-${pad(m)}`, first = `${ym}-01`;
+    if (first > t) break;
+    const last = `${ym}-${pad(new Date(y, m, 0).getDate())}`;
+    out.push({ ym, from: first, to: last > t ? t : last, idx: i, m });
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+const settled = toYmd => toYmd < addDays(todayYmd(), -SETTLE_DAYS);
+function monLabels(yk) { return yk.startsWith('fy') ? [...MON_TH.slice(9), ...MON_TH.slice(0, 9)] : MON_TH.slice(); }
+
+// ============================================================ ที่เก็บข้อมูลในเครื่อง
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
+// IndexedDB จำยอดรายเดือนที่ปิดงวดแล้ว (เกิน 45 วัน) — เปิดครั้งถัดไปไม่ต้องดึงซ้ำ
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise(res => {
+    try {
+      const r = indexedDB.open('bms-top20dx', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+    } catch { res(null); }
+  }));
+  const tx = async (mode, fn) => {
+    const db = await open(); if (!db) return undefined;
+    return new Promise(res => {
+      try { const st = db.transaction('kv', mode).objectStore('kv'); const q = fn(st); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }
+      catch { res(undefined); }
+    });
+  };
+  return {
+    get: k => tx('readonly', st => st.get(k)),
+    set: (k, v) => tx('readwrite', st => st.put(v, k)),
+    del: k => tx('readwrite', st => st.delete(k)),
+  };
+})();
+const ckey = (...p) => [CACHE_V, state.db, ...p].join('|');
+
+// ============================================================ SESSION + SQL
+// เปิดผ่าน start.bat (http://localhost หรือ IP) → ส่งผ่าน /proxy เพราะ tunnel ไม่ตอบ CORS
+function proxied(u) {
+  const direct = location.protocol === 'file:' || /(^|\.)hosxp\.net$/i.test(location.hostname);
+  return direct ? u : `${location.origin}/proxy?url=${encodeURIComponent(u)}`;
+}
+async function fetchJson(url, headers) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { headers: { Accept: 'application/json', ...(headers || {}) }, signal: ctrl.signal });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch {}
+    if (!json || typeof json !== 'object') {
+      return { MessageCode: res.ok ? 0 : res.status, http: res.status, empty: !text.trim(), nonJson: true,
+               Message: `HTTP ${res.status} (${text.trim() ? 'ตอบกลับไม่ใช่ JSON' : 'ตอบกลับว่าง'})` };
+    }
+    if (json.MessageCode == null) json.MessageCode = res.status;
+    json.http = res.status;
+    return json;
+  } catch (e) {
+    return { MessageCode: 0, Message: e.name === 'AbortError' ? 'หมดเวลารอ (timeout)' : 'Network: ' + e.message, network: true };
+  } finally { clearTimeout(tid); }
+}
+function extractConn(data) {
+  const r = data.result || {}, ui = r.user_info || {};
+  const kv = (r.key_value && typeof r.key_value === 'object') ? r.key_value : {};
+  const apiUrl = kv['hosxp.api_url'] || ui['hosxp.api_url'] || ui.bms_url || '';
+  const authKey = kv['hosxp.api_auth_key'] || ui['hosxp.api_auth_key'] || ui.bms_session_code || (typeof r.key_value === 'string' ? r.key_value : '');
+  const clean = String(apiUrl).replace(/\/+$/, '').replace(/\/api(\/sql)?$/i, '').replace(/\/+$/, '');
+  return { apiUrl: clean, authKey: String(authKey || ''), user: ui };
+}
+const isAuthErr = r => !!r && !r.network && (r.MessageCode === 401 || /authoriz/i.test(String(r.Message || '')));
+const ok = r => !!r && r.MessageCode === 200 && Array.isArray(r.data);
+function explain(r) {
+  if (!r) return 'ไม่ทราบสาเหตุ';
+  if (r.network) {
+    return location.protocol === 'file:'
+      ? 'ส่งคำสั่งไม่ได้ เพราะเปิดไฟล์ตรงจากดิสก์ — ใช้ start.bat แล้วเปิด http://localhost:8807/index.html'
+      : 'ส่งคำสั่งไป HOSxP ไม่ได้ (' + r.Message + ') — ให้เปิดผ่าน start.bat';
+  }
+  if (isAuthErr(r)) return `Session หมดอายุหรือไม่ถูกต้อง (${r.MessageCode}) — ขอ session ID ใหม่จาก HOSxP`;
+  return `${r.MessageCode}: ${r.Message || 'ผิดพลาด'}`;
+}
+const BUSY_CODES = [409, 501, 503, 504];
+const SQL_ERR_RE = /does not exist|doesn'?t exist|unknown (column|table|field)|no such (column|table)|syntax error|undefined (column|table|function)|ambiguous|validation|function .* does not/i;
+// ส่งพร้อมกันได้ไม่เกิน POOL คำสั่ง
+let active = 0; const waiting = [];
+function sql(text) {
+  return new Promise(resolve => {
+    const run = async () => {
+      active++;
+      try { resolve(await runSql(text)); }
+      finally { active--; const nx = waiting.shift(); if (nx) nx(); }
+    };
+    if (active < POOL) run(); else waiting.push(run);
+  });
+}
+async function runSql(text) {
+  if (!state.conn) return { MessageCode: 0, Message: 'ยังไม่ได้เชื่อมต่อ' };
+  const s = text.replace(/\s+/g, ' ').trim();
+  let target = `${state.conn.apiUrl}/api/sql?sql=${encodeURIComponent(s)}&app=${encodeURIComponent(APP_NAME)}`;
+  if (state.mkt) target += `&marketplace-token=${encodeURIComponent(state.mkt)}`;
+  if (target.length > URL_MAX) return { MessageCode: 414, Message: `คำสั่งยาว ${target.length} ตัวอักษร เกินที่ tunnel รับได้` };
+  let r;
+  for (let a = 0; ; a++) {
+    r = await fetchJson(proxied(target), { Authorization: `Bearer ${state.conn.authKey}` });
+    const busy = !isAuthErr(r) && !SQL_ERR_RE.test(String(r.Message || ''))
+      && (r.empty || BUSY_CODES.includes(r.MessageCode) || BUSY_CODES.includes(r.http) || (r.network && a < 2));
+    if (!busy || a >= 3) break;
+    await sleep(Math.min(2000, 400 * 2 ** a) + Math.random() * 200);
+  }
+  if (!ok(r)) console.warn(`[sql] ERR ${r.MessageCode} ${r.Message || ''}\n${s}`);
+  if (isAuthErr(r)) sessionLost();
+  return r;
+}
+const sqlLen = text => `${state.conn ? state.conn.apiUrl : ''}/api/sql?sql=${encodeURIComponent(text.replace(/\s+/g, ' ').trim())}&app=${APP_NAME}`.length + (state.mkt ? 40 + state.mkt.length : 0);
+async function pool(items, n, fn) {
+  let i = 0; const errs = [];
+  const worker = async () => { while (i < items.length) { const it = items[i++]; try { await fn(it); } catch (e) { errs.push(e); } } };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+  if (errs.length) throw errs[0];
+}
+
+// ============================================================ โครงสร้างตาราง
+async function probeSchema() {
+  const list = ['vn_stat', 'an_stat', 'icd101', 'opitemrece', 'income'].map(sq).join(',');
+  const r = await sql(`SELECT table_name AS t, column_name AS c, data_type AS d FROM information_schema.columns WHERE table_schema = ${state.pg ? 'current_schema()' : 'DATABASE()'} AND table_name IN (${list})`);
+  const cols = {};
+  (ok(r) ? r.data : []).forEach(x => {
+    const t = str(val(x, 't')).toLowerCase(), c = str(val(x, 'c')).toLowerCase();
+    if (t && c) (cols[t] = cols[t] || new Map()).set(c, str(val(x, 'd')).toLowerCase());
+  });
+  state.cols = cols;
+  state.probed = Object.keys(cols).length > 0;
+  const numType = d => /int|numeric|decimal|double|real|float/.test(d || '');
+  state.ipdLos = state.probed && has('an_stat', 'admdate') && numType(state.cols.an_stat.get('admdate'));
+  state.ipdRw = state.probed && has('an_stat', 'adjrw') ? 'adjrw' : '';
+}
+// probe ไม่ได้ → ถือว่ามีคอลัมน์มาตรฐาน แล้วให้ข้อความ error ของ SQL บอกเอง
+const has = (t, c) => !state.probed ? true : !!(state.cols[t] && state.cols[t].has(c));
+function missingFor(type) {
+  if (!state.probed) return [];
+  const need = type === 'opd' ? { vn_stat: ['vstdate', 'pdx', 'income', 'hn'] } : { an_stat: ['dchdate', 'pdx', 'income', 'hn'] };
+  const miss = [];
+  Object.entries(need).forEach(([t, cs]) => { if (!state.cols[t]) miss.push(t); else cs.forEach(c => { if (!has(t, c)) miss.push(`${t}.${c}`); }); });
+  return miss;
+}
+
+// ============================================================ SQL ที่ใช้
+const TBL = { opd: { t: 'vn_stat', d: 'vstdate', k: 'vn' }, ipd: { t: 'an_stat', d: 'dchdate', k: 'an' } };
+function monthSql(type, mo) {
+  const T = TBL[type];
+  let extra = '';
+  if (type === 'ipd') {
+    if (state.ipdLos) extra += ', SUM(admdate) AS los';
+    if (state.ipdRw) extra += `, SUM(${state.ipdRw}) AS rw`;
+  }
+  return `SELECT pdx AS c, COUNT(*) AS n, SUM(CASE WHEN income > 0 THEN 1 ELSE 0 END) AS np, SUM(income) AS s, MAX(income) AS mx${extra}
+          FROM ${T.t} WHERE ${T.d} BETWEEN '${mo.from}' AND '${mo.to}' GROUP BY pdx`;
+}
+
+// ============================================================ ดึงข้อมูลรายเดือน
+async function fetchMonth(type, mo) {
+  const key = `${type}|${mo.ym}`;
+  if (state.mon.has(key)) return;
+  if (state.inflight.has(key)) return state.inflight.get(key);
+  const p = (async () => {
+    const cacheK = ckey(type, 'm', mo.ym, state.ipdLos ? 1 : 0, state.ipdRw ? 1 : 0);
+    if (settled(mo.to)) {
+      const c = await idb.get(cacheK);
+      if (c && Array.isArray(c.rows)) { state.mon.set(key, c.rows); return 'cache'; }
+    }
+    const r = await sql(monthSql(type, mo));
+    if (!ok(r)) throw new Error(`${type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'} เดือน ${MON_TH[mo.m - 1]} ${Number(mo.ym.slice(0, 4)) + 543}: ${explain(r)}`);
+    const rows = r.data.map(x => [str(val(x, 'c')), num(val(x, 'n')), num(val(x, 'np')), num(val(x, 's')), num(val(x, 'mx')), num(val(x, 'los')), num(val(x, 'rw'))]);
+    state.mon.set(key, rows);
+    if (settled(mo.to)) idb.set(cacheK, { rows, at: Date.now() });
+    return 'net';
+  })();
+  state.inflight.set(key, p);
+  try { return await p; } finally { state.inflight.delete(key); }
+}
+
+// จำนวนผู้ป่วย (คน) ต้องนับทั้งปีในคำสั่งเดียว — คนเดียวมาหลายเดือนนับ 1
+async function fetchPersons(type, yk, grp) {
+  const key = `${type}|${yk}|${grp}`;
+  if (state.per.has(key)) return state.per.get(key);
+  if (state.inflight.has('p' + key)) return state.inflight.get('p' + key);
+  const p = (async () => {
+    const T = TBL[type], rg = yearRange(yk);
+    const cacheK = ckey(type, 'p', yk, grp);
+    const canCache = settled(rg.to) && !rg.partial;
+    if (canCache) { const c = await idb.get(cacheK); if (c && c.by) { const v = { by: new Map(c.by), tot: c.tot, approx: !!c.approx }; state.per.set(key, v); return v; } }
+    const where = `${T.d} BETWEEN '${rg.from}' AND '${rg.to}'`;
+    const by = new Map(); let approx = false, failed = false;
+    const add = (c, p) => { const k0 = normCode(c); if (!k0) return; const k = grp === 'cat3' ? k0.slice(0, 3) : k0; by.set(k, (by.get(k) || 0) + p); };
+    const expr = grp === 'cat3' ? 'LEFT(pdx, 3)' : 'pdx';
+    const q = cond => `SELECT c, COUNT(*) AS p FROM (SELECT ${expr} AS c, hn FROM ${T.t} WHERE ${where}${cond} GROUP BY 1, 2) t GROUP BY c`;
+    let r = await sql(q(''));
+    if (ok(r)) r.data.forEach(x => add(val(x, 'c'), num(val(x, 'p'))));
+    else if (grp === 'cat3') {
+      // LEFT() ใช้ไม่ได้ → รวมจากรายรหัส (คนที่มีหลายรหัสย่อยในหมวดเดียวกันจะถูกนับซ้ำ จึงเป็นค่าประมาณ)
+      const full = await fetchPersons(type, yk, 'full');
+      if (full && full.by.size) { full.by.forEach((p, c) => add(c, p)); approx = true; } else failed = true;
+    } else {
+      // ทั้งปีคำสั่งเดียวไม่ผ่าน (ช้าเกิน) → แบ่งตามอักษรแรกของรหัส
+      const parts = [` AND pdx < 'F'`, ` AND pdx >= 'F' AND pdx < 'M'`, ` AND pdx >= 'M' AND pdx < 'S'`, ` AND pdx >= 'S'`];
+      for (const c of parts) {
+        r = await sql(q(c));
+        if (!ok(r)) { failed = true; break; }
+        r.data.forEach(x => add(val(x, 'c'), num(val(x, 'p'))));
+      }
+    }
+    let tot = null;
+    const rt = await sql(`SELECT COUNT(*) AS p FROM (SELECT hn FROM ${T.t} WHERE ${where} GROUP BY hn) t`);
+    if (ok(rt) && rt.data[0]) tot = num(val(rt.data[0], 'p'));
+    const v = failed ? { by: new Map(), tot, approx: false, err: 'นับจำนวนผู้ป่วยไม่สำเร็จ: ' + explain(r) } : { by, tot, approx };
+    state.per.set(key, v);
+    if (canCache && !failed && tot != null) idb.set(cacheK, { by: [...by], tot, approx, at: Date.now() });
+    return v;
+  })();
+  state.inflight.set('p' + key, p);
+  try { return await p; } finally { state.inflight.delete('p' + key); }
+}
+
+// ชื่อโรคจาก icd101 (เก็บไว้ในเครื่องแยกตามฐาน)
+function loadNamesLs() {
+  try { const o = JSON.parse(lsGet(LS_NAMES + state.db) || '{}'); Object.entries(o).forEach(([k, v]) => state.names.set(k, v)); } catch {}
+}
+function saveNamesLs() {
+  const o = {}; state.names.forEach((v, k) => { if (v) o[k] = v; });
+  lsSet(LS_NAMES + state.db, JSON.stringify(o));
+}
+async function ensureNames(keys) {
+  if (state.demo) return;
+  const need = [...new Set(keys)].filter(k => k && !state.names.has(k));
+  if (!need.length || !state.conn) return;
+  const tcol = has('icd101', 'tname') ? 'tname' : 'NULL';
+  for (let i = 0; i < need.length; i += 15) {
+    const part = need.slice(i, i + 15);
+    const lits = [];
+    part.forEach(k => { lits.push(sq(k)); if (k.length > 3) lits.push(sq(dispCode(k))); });
+    const q = t => `SELECT code AS k, name AS e, ${t} AS t FROM icd101 WHERE code IN (${lits.join(',')})`;
+    let r = await sql(q(tcol));
+    if (!ok(r) && tcol !== 'NULL') r = await sql(q('NULL'));
+    if (ok(r)) r.data.forEach(x => { const k = normCode(val(x, 'k')); if (k) state.names.set(k, { e: str(val(x, 'e')), t: str(val(x, 't')) }); });
+    part.forEach(k => { if (!state.names.has(k)) state.names.set(k, null); });
+  }
+  saveNamesLs();
+}
+const nameOf = k => state.names.get(k) || null;
+
+// ============================================================ หมวดค่าใช้จ่าย (income → กลุ่ม)
+// เดาจากชื่อหมวดของ HOSxP — "วิทยา" (พยาธิวิทยา/รังสีวิทยา) และ "พยาบาล" มีคำว่า "ยา" ซ่อนอยู่ ต้องตัดออกก่อนเทียบ
+function guessGroup(name) {
+  const n = String(name || '').toLowerCase().replace(/วิทยา|พยาบาล/g, '');
+  if (/เวชภัณฑ์/.test(n)) return 'sup';
+  if (/ชันสูตร|เทคนิคการแพทย์|พยาธิ|ห้องปฏิบัติการ|\blab\b|แล็บ|แลป/.test(n)) return 'lab';
+  if (/รังสี|x-?ray|เอ็?กซ์?เรย์|เอกซเรย์|\b(ct|mri)\b|อัลตร้าซาวด์|ultrasound/.test(n)) return 'xray';
+  if (/หัตถการ|หัตการ|ผ่าตัด|วิสัญญี|ระงับความรู้สึก/.test(n)) return 'proc';
+  if (/ยา|drug|สารอาหารทางเส้นเลือด/.test(n)) return 'drug';
+  return 'oth';
+}
+function gmapLoad() {
+  state.gmap = new Map();
+  try {
+    Object.entries(JSON.parse(lsGet(LS_GMAP + state.db) || '{}'))
+      .forEach(([g, k]) => { if (GROUPS.some(x => x.k === k)) state.gmap.set(g, k); });
+  } catch {}
+}
+function gmapSave() { const o = {}; state.gmap.forEach((k, g) => { o[g] = k; }); lsSet(LS_GMAP + state.db, JSON.stringify(o)); }
+const incName = g => (state.incNames && state.incNames.get(g)) || '';
+const groupOf = g => state.gmap.get(g) || guessGroup(incName(g));
+async function loadIncomeNames() {
+  if (state.incNames) return;
+  if (state.demo) { state.incNames = new Map(DEMO_INC); return; }
+  const r = await sql(`SELECT income AS g, ${has('income', 'name') ? 'name' : 'NULL'} AS nm FROM income`);
+  if (!ok(r)) return;                   // ลองใหม่รอบหน้า
+  state.incNames = new Map();
+  r.data.forEach(x => state.incNames.set(str(val(x, 'g')), str(val(x, 'nm'))));
+}
+
+// ยอด opitemrece แยกตาม pdx × income รายเดือน — ดึงเฉพาะรหัสที่ติดอันดับ (คำตอบเล็ก, เดือนละคำสั่ง)
+// state.brkM: `${type}|${ym}` → { got: Set(รหัสดิบที่ดึงแล้ว), by: Map(รหัสดิบ → Map(income → บาท)) }
+function brkEntry(type, ym) {
+  const k = `${type}|${ym}`;
+  let e = state.brkM.get(k);
+  if (!e) state.brkM.set(k, e = { got: new Set(), by: new Map() });
+  return e;
+}
+function brkSql(type, mo, codes) {
+  const T = TBL[type];
+  // OPD: ไม่เอารายการที่เป็นของ AN (ผู้ป่วยใน) แม้จะผูก vn เดียวกัน
+  const anCond = type === 'opd' && has('opitemrece', 'an') ? ` AND (o.an IS NULL OR o.an = '')` : '';
+  return `SELECT v.pdx AS c, o.income AS g, SUM(o.sum_price) AS s FROM opitemrece o JOIN ${T.t} v ON v.${T.k} = o.${T.k}
+          WHERE v.${T.d} BETWEEN '${mo.from}' AND '${mo.to}' AND v.pdx IN (${codes.map(sq).join(',')})${anCond} GROUP BY v.pdx, o.income`;
+}
+function batchByUrl(items, build) {
+  const out = []; let cur = [];
+  items.forEach(c => { if (cur.length && sqlLen(build([...cur, c])) > URL_MAX - 20) { out.push(cur); cur = []; } cur.push(c); });
+  if (cur.length) out.push(cur);
+  return out;
+}
+let brkChain = Promise.resolve();
+function ensureBreakdown(type, sides, keys, onProgress) {
+  const job = () => doEnsureBreakdown(type, sides, keys, onProgress);
+  const p = brkChain.then(job, job); brkChain = p.catch(() => {});
+  return p;
+}
+async function doEnsureBreakdown(type, sides, keys, onProgress) {
+  if (!keys.length || state.demo) return {};
+  if (!state.conn) return { err: 'ยังไม่ได้เชื่อมต่อ' };
+  if (!has('opitemrece', 'sum_price') || !has('opitemrece', 'income')) return { err: 'ฐานนี้ไม่มี opitemrece.income / sum_price — แยกหมวดค่าใช้จ่ายไม่ได้' };
+  await loadIncomeNames();
+  const tasks = new Map();
+  for (const S of sides) {
+    const raws = new Set();
+    keys.forEach(k => { const a = S.agg.by.get(k); if (a) a.raws.forEach(r => { if (r) raws.add(r); }); });
+    if (!raws.size) continue;
+    for (const mo of S.agg.months) {
+      const mk = `${type}|${mo.ym}`, rows = state.mon.get(mk);
+      if (!rows) continue;
+      if (!state.brkSeen.has(mk)) {          // ครั้งแรกของเดือนนี้: ดึงที่จำไว้ในเครื่อง
+        state.brkSeen.add(mk);
+        if (settled(mo.to)) {
+          const c = await idb.get(ckey(type, 'b', mo.ym));
+          if (c && Array.isArray(c.got)) {
+            const e = brkEntry(type, mo.ym);
+            c.got.forEach(x => e.got.add(x));
+            c.by.forEach(([raw, arr]) => e.by.set(raw, new Map(arr)));
+          }
+        }
+      }
+      const e = brkEntry(type, mo.ym), inMonth = new Set(rows.map(r => r[0]));
+      const need = [];
+      raws.forEach(r => { if (e.got.has(r)) return; if (inMonth.has(r)) need.push(r); else e.got.add(r); });
+      if (!need.length) continue;
+      const t = tasks.get(mo.ym);
+      if (t) need.forEach(r => { if (!t.need.includes(r)) t.need.push(r); });
+      else tasks.set(mo.ym, { mo, need, e });
+    }
+  }
+  const list = [...tasks.values()];
+  if (!list.length) return {};
+  let done = 0, err = '';
+  try {
+    await pool(list, POOL, async t => {
+      for (const b of batchByUrl(t.need, c => brkSql(type, t.mo, c))) {
+        const r = await sql(brkSql(type, t.mo, b));
+        if (!ok(r)) throw new Error('แยกหมวดค่าใช้จ่ายไม่สำเร็จ: ' + explain(r));
+        r.data.forEach(x => {
+          const raw = str(val(x, 'c')), g = str(val(x, 'g'));
+          let m = t.e.by.get(raw);
+          if (!m) t.e.by.set(raw, m = new Map());
+          m.set(g, (m.get(g) || 0) + num(val(x, 's')));
+        });
+        b.forEach(c => t.e.got.add(c));
+      }
+      if (settled(t.mo.to)) idb.set(ckey(type, 'b', t.mo.ym), { got: [...t.e.got], by: [...t.e.by].map(([raw, m]) => [raw, [...m]]), at: Date.now() });
+      done++;
+      if (onProgress) onProgress(done, list.length);
+    });
+  } catch (e) { err = e.message; }
+  return err ? { err } : {};
+}
+// รวมยอดหมวดของโรคหนึ่งในปีหนึ่ง → { g: {drug,...}, inc: Map(income → บาท), tot, complete }
+function brkOf(type, S, key) {
+  const res = { g: Object.fromEntries(GROUPS.map(x => [x.k, 0])), inc: new Map(), tot: 0, complete: true };
+  const a = S.agg.by.get(key);
+  if (!a) return res;
+  for (const mo of S.agg.months) {
+    const mk = `${type}|${mo.ym}`;
+    if (!state.mon.has(mk)) continue;
+    const e = state.brkM.get(mk);
+    for (const raw of a.raws) {
+      if (!raw) continue;
+      if (!e || !e.got.has(raw)) { res.complete = false; continue; }
+      const m = e.by.get(raw);
+      if (m) m.forEach((s, g) => { res.inc.set(g, (res.inc.get(g) || 0) + s); res.g[groupOf(g)] += s; res.tot += s; });
+    }
+  }
+  return res;
+}
+
+// ============================================================ รวมเป็นปี + จัดอันดับ
+function yearAgg(type, yk) {
+  const grp = state.opt.grp, months = monthsOf(yk);
+  const by = new Map(), tot = { n: 0, np: 0, s: 0, los: 0, rw: 0, nodx: 0, got: 0, want: months.length };
+  for (const mo of months) {
+    const rows = state.mon.get(`${type}|${mo.ym}`);
+    if (!rows) continue;
+    tot.got++;
+    for (const r of rows) {
+      const code = normCode(r[0]);
+      tot.n += r[1]; tot.np += r[2]; tot.s += r[3]; tot.los += r[5]; tot.rw += r[6];
+      if (!code) { tot.nodx += r[1]; continue; }
+      const key = grp === 'cat3' ? code.slice(0, 3) : code;
+      let a = by.get(key);
+      if (!a) by.set(key, a = { key, n: 0, np: 0, s: 0, mx: 0, los: 0, rw: 0, raws: new Set() });
+      a.n += r[1]; a.np += r[2]; a.s += r[3]; if (r[4] > a.mx) a.mx = r[4]; a.los += r[5]; a.rw += r[6];
+      a.raws.add(r[0]);
+    }
+  }
+  return { yk, months, by, tot };
+}
+function enrich(a, per) {
+  const o = state.opt;
+  a.c = o.exZero ? a.np : a.n;
+  a.avg = a.c > 0 ? a.s / a.c : null;
+  a.p = per && per.by && per.by.size ? (per.by.get(a.key) ?? null) : null;
+  a.pp = a.p ? a.s / a.p : null;
+  a.alos = a.n > 0 && state.ipdLos ? a.los / a.n : null;
+  a.arw = a.n > 0 && state.ipdRw ? a.rw / a.n : null;
+  a.v = o.metric === 'sum' ? a.s : o.metric === 'pp' ? a.pp : a.avg;
+  return a;
+}
+function ranking(agg, per) {
+  const o = state.opt, min = curMin(), list = [];
+  for (const a of agg.by.values()) {
+    enrich(a, per); a.rank = null;
+    if (o.exZ && a.key[0] === 'Z') continue;
+    if (a.c < min || a.c <= 0 || !fin(a.v)) continue;
+    list.push(a);
+  }
+  list.sort((x, y) => y.v - x.v || y.c - x.c || (x.key < y.key ? -1 : 1));
+  list.forEach((a, i) => { a.rank = i + 1; });
+  return list;
+}
+function buildView() {
+  const o = state.opt, type = o.type;
+  const side = y => {
+    const yk = ykOf(y), agg = yearAgg(type, yk), per = state.per.get(`${type}|${yk}|${o.grp}`) || null;
+    const all = ranking(agg, per);
+    return { yk, y, agg, per, all, top: all.slice(0, TOP_N) };
+  };
+  const A = side(o.ya), B = side(o.yb);
+  const keys = [...new Set([...B.top.map(a => a.key), ...A.top.map(a => a.key)])];
+  const union = keys.map(k => ({ key: k, a: A.agg.by.get(k) || null, b: B.agg.by.get(k) || null }));
+  return { type, A, B, union, metric: o.metric };
+}
+
+// ============================================================ โหลด
+function setStatus(kind, text, spin) {
+  const p = $('statusPill');
+  p.className = 'pill' + (kind ? ' ' + kind : '') + (spin ? ' spin' : '');
+  $('statusText').textContent = text; p.title = text;
+}
+function progress(done, total, text) {
+  $('prog').hidden = total <= 0;
+  $('progBar').max = Math.max(total, 1); $('progBar').value = done;
+  $('progTxt').textContent = text || '';
+}
+let renderQueued = false;
+function renderSoon() { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); }
+
+async function load(force) {
+  if (!state.conn && !state.demo) return;
+  const token = ++state.token, o = state.opt, type = o.type;
+  const yks = [...new Set([ykOf(o.ya), ykOf(o.yb)])];
+  state.err = '';
+  if (state.demo) { demoEnsure(type, yks); render(); return; }
+  const miss = missingFor(type);
+  if (miss.length) { state.err = `ฐานข้อมูลนี้ไม่มี ${miss.join(', ')} — แสดงรายงาน${type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'}ไม่ได้`; render(); return; }
+  const seen = new Set(), months = [];
+  yks.forEach(yk => monthsOf(yk).forEach(m => { if (!seen.has(m.ym)) { seen.add(m.ym); months.push(m); } }));
+  if (force) {
+    for (const m of months) { state.mon.delete(`${type}|${m.ym}`); await idb.del(ckey(type, 'm', m.ym, state.ipdLos ? 1 : 0, state.ipdRw ? 1 : 0)); }
+    for (const yk of yks) for (const g of ['full', 'cat3']) { state.per.delete(`${type}|${yk}|${g}`); await idb.del(ckey(type, 'p', yk, g)); }
+    for (const m of months) { state.brkM.delete(`${type}|${m.ym}`); state.brkSeen.add(`${type}|${m.ym}`); await idb.del(ckey(type, 'b', m.ym)); }
+    state.incNames = null;
+  }
+  const need = months.filter(m => !state.mon.has(`${type}|${m.ym}`));
+  state.busy = true; render();
+  if (need.length) {
+    let done = 0, net = 0;
+    const lbl = type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน';
+    setStatus('warn', 'กำลังดึงข้อมูล…', true);
+    progress(0, need.length, `กำลังดึงยอด${lbl} 0/${need.length} เดือน…`);
+    try {
+      await pool(need, POOL, async m => {
+        const how = await fetchMonth(type, m);
+        if (how === 'net') net++;
+        done++;
+        if (token === state.token) { progress(done, need.length, `กำลังดึงยอด${lbl} ${done}/${need.length} เดือน…`); if (done % 3 === 0) renderSoon(); }
+      });
+    } catch (e) { state.err = e.message; }
+    if (net) state.loadedAt = new Date();
+  }
+  if (token !== state.token) return;            // ผู้ใช้เปลี่ยนตัวเลือกระหว่างโหลด
+  let v = buildView();
+  await ensureNames(v.union.map(u => u.key));
+  if (token !== state.token) return;
+  render();
+  // ขั้นที่ 2: แยกหมวดค่าใช้จ่ายของโรคที่ติดอันดับ (ยา/เวชภัณฑ์/Lab/X-ray/หัตถการ/อื่น ๆ)
+  if (o.metric !== 'pp') { await runBreakdown(token); if (token !== state.token) return; }
+  // ขั้นที่ 3: จำนวนผู้ป่วย (คน)
+  progress(1, 2, 'กำลังนับจำนวนผู้ป่วย (คน)…');
+  setStatus('warn', 'กำลังนับจำนวนผู้ป่วย…', true);
+  for (const yk of yks) { await fetchPersons(type, yk, o.grp); if (token !== state.token) return; }
+  v = buildView();
+  await ensureNames(v.union.map(u => u.key));
+  if (token !== state.token) return;
+  await runBreakdown(token);                  // โรคที่เพิ่งขึ้นอันดับ (เช่น จัดอันดับต่อราย)
+  if (token !== state.token) return;
+  state.busy = false; progress(0, 0);
+  setStatus(state.err ? 'err' : 'ok', state.err ? 'ข้อมูลไม่ครบ' : `${state.engine} · ${state.db}`);
+  render();
+}
+async function runBreakdown(token) {
+  const v = buildView(), keys = v.union.map(u => u.key);
+  if (!keys.length) return;
+  setStatus('warn', 'กำลังแยกหมวดค่าใช้จ่าย…', true);
+  progress(0, 1, 'กำลังแยกหมวดค่าใช้จ่าย (ยา / เวชภัณฑ์ / Lab / X-ray / หัตถการ)…');
+  const r = await ensureBreakdown(v.type, [v.A, v.B], keys, (d, n) => {
+    if (token !== state.token) return;
+    progress(d, n, `กำลังแยกหมวดค่าใช้จ่าย ${d}/${n} เดือน…`);
+    if (d % 4 === 0) renderSoon();
+  });
+  state.brkErr = r.err || '';
+  if (token === state.token) render();
+}
+// เปลี่ยนเกณฑ์/วิธีจัดอันดับแล้วมีโรคใหม่ขึ้นมา → ดึงชื่อและหมวดค่าใช้จ่ายของโรคนั้นเพิ่ม
+let extrasT = 0;
+function refreshExtras() {
+  clearTimeout(extrasT);
+  extrasT = setTimeout(async () => {
+    const v = state.view;
+    if (!v || state.busy || (!state.conn && !state.demo)) return;
+    await ensureNames(v.union.map(u => u.key));
+    render();
+    const r = await ensureBreakdown(v.type, [v.A, v.B], v.union.map(u => u.key), (d, n) => progress(d, n, `กำลังแยกหมวดค่าใช้จ่าย ${d}/${n} เดือน…`));
+    state.brkErr = r.err || '';
+    if (!state.busy) progress(0, 0);
+    render();
+  }, 300);
+}
+
+// ============================================================ แสดงผล
+function syncControls() {
+  const o = state.opt;
+  const press = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  press('segType', o.type); press('segYm', o.ym); press('segMetric', o.metric); press('segGrp', o.grp);
+  $('mAvg').textContent = o.type === 'opd' ? 'เฉลี่ยต่อครั้ง' : 'เฉลี่ยต่อ case';
+  $('minLb').textContent = `ขั้นต่ำ (${unitN()}/ปี)`;
+  $('minN').value = curMin();
+  $('exZero').checked = o.exZero; $('exZ').checked = o.exZ;
+  fillYears();
+  const tw = o.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน';
+  const mw = metricWord();
+  $('hdrTitle').textContent = `${TOP_N} อันดับโรค ${mw} · ${tw}`;
+  document.title = `${TOP_N} อันดับโรค ${mw} (${tw})`;
+}
+function fillYears() {
+  const o = state.opt, max = o.ym === 'fy' ? curFY() : curBE();
+  ['ya', 'yb'].forEach(id => {
+    const sel = $(id), want = o[id];
+    const opts = [];
+    for (let y = max; y >= max - 9; y--) {
+      const rg = yearRange(o.ym + y);
+      opts.push(`<option value="${y}"${y === want ? ' selected' : ''}>${o.ym === 'fy' ? 'ปีงบ ' : 'ปี '}${y}${rg.partial ? ' (ถึงปัจจุบัน)' : ''}</option>`);
+    }
+    if (want > max || want < max - 9) opts.unshift(`<option value="${want}" selected>${want}</option>`);
+    const html = opts.join('');
+    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+  });
+}
+function render() {
+  syncControls();
+  document.body.classList.toggle('busy', state.busy);
+  $('alert').hidden = !state.err; $('alertTxt').textContent = state.err;
+  if (!state.conn && !state.demo) { state.view = null; drawEmpty('ยังไม่ได้เชื่อมต่อ BMS Session'); return; }
+  const v = buildView();
+  state.view = v;
+  renderKpis(v); renderPanel($('panelA'), v, v.A, 'a', null); renderPanel($('panelB'), v, v.B, 'b', v.A);
+  renderTables(v); renderFoot(v);
+  $('printInfo').textContent = `${$('hdrTitle').textContent} · ${$('hdrSub').textContent} · ${metricText(v)} · ขั้นต่ำ ${fmtN(curMin())} ${unitN()}/ปี · พิมพ์ ${new Date().toLocaleString('th-TH')}`;
+}
+function drawEmpty(msg) {
+  $('kpis').innerHTML = '';
+  ['panelA', 'panelB'].forEach(id => { $(id).innerHTML = `<div class="empty">${icon('box')}${esc(msg)}</div>`; });
+  $('tables').innerHTML = ''; $('foot').innerHTML = ''; state.tdata = {};
+}
+function metricWord() {
+  const o = state.opt;
+  return o.metric === 'sum' ? 'ค่าบริการรวมต่อปีสูงสุด' : o.metric === 'pp' ? 'ค่าบริการสูงสุดต่อราย' : (o.type === 'opd' ? 'ค่าบริการสูงสุดต่อครั้ง' : 'ค่าบริการสูงสุดต่อ case');
+}
+function metricShort() {
+  const o = state.opt;
+  return o.metric === 'sum' ? 'ค่าบริการรวม' : o.metric === 'pp' ? 'เฉลี่ยต่อราย' : (o.type === 'opd' ? 'เฉลี่ยต่อครั้ง' : 'เฉลี่ยต่อ case');
+}
+function metricText(v) {
+  const o = state.opt;
+  return o.metric === 'sum' ? 'จัดอันดับตามค่าบริการรวมต่อปี' : o.metric === 'pp' ? 'จัดอันดับตามค่าบริการเฉลี่ยต่อราย (คน)' : `จัดอันดับตามค่าบริการเฉลี่ยต่อ${v.type === 'opd' ? 'ครั้ง' : ' case'}`;
+}
+function renderKpis(v) {
+  const A = v.A, B = v.B, ta = A.agg.tot, tb = B.agg.tot, la = yearLabel(A.yk, true);
+  const ca = state.opt.exZero ? ta.np : ta.n, cb = state.opt.exZero ? tb.np : tb.n;
+  const pa = A.per ? A.per.tot : undefined, pb = B.per ? B.per.tot : undefined;
+  const tiles = [
+    { lb: v.type === 'opd' ? 'จำนวนครั้งบริการ' : 'จำนวนผู้ป่วยจำหน่าย', a: ca, b: cb, f: fmtN, u: unitN() },
+    { lb: 'จำนวนผู้ป่วย (คน)', a: pa, b: pb, f: fmtN, u: 'คน', wait: pb === undefined },
+    { lb: 'ค่าบริการรวม', a: ta.s, b: tb.s, f: fmtMil, u: 'บาท' },
+    { lb: v.type === 'opd' ? 'เฉลี่ยต่อครั้ง (ทั้ง รพ.)' : 'เฉลี่ยต่อ case (ทั้ง รพ.)', a: ca ? ta.s / ca : null, b: cb ? tb.s / cb : null, f: fmtN, u: 'บาท' },
+  ];
+  if (v.type === 'ipd' && state.ipdLos) tiles.push({ lb: 'วันนอนเฉลี่ย', a: ta.n ? ta.los / ta.n : null, b: tb.n ? tb.los / tb.n : null, f: fmtD1, u: 'วัน' });
+  if (v.type === 'ipd' && state.ipdRw) tiles.push({ lb: 'AdjRW เฉลี่ย (CMI)', a: ta.n ? ta.rw / ta.n : null, b: tb.n ? tb.rw / tb.n : null, f: fmtD2, u: '' });
+  $('kpis').innerHTML = tiles.map(t => `
+    <div class="kpi">
+      <div class="lb">${esc(t.lb)}</div>
+      <div class="big"><span class="sw b" title="${esc(yearLabel(B.yk, true))}"></span><span class="vh">${esc(yearLabel(B.yk, true))}: </span>${t.wait ? '…' : esc(t.f(t.b))}<small>${esc(t.u)}</small></div>
+      <div class="sub"><span class="sw a" aria-hidden="true"></span>${esc(la)}: ${t.wait ? '…' : esc(t.f(t.a))} ${t.wait ? '' : dlt(pctChg(t.a, t.b), true)}</div>
+    </div>`).join('');
+}
+function cellVal(a, metric) {
+  if (metric === 'sum') return fmtMil(a.s);
+  if (metric === 'pp') return fmtN(a.pp);
+  return fmtN(a.avg);
+}
+function renderPanel(el, v, S, cls, other) {
+  const rg = yearRange(S.yk), o = state.opt;
+  const per = S.per, waitPer = o.metric === 'pp' && !per;
+  const head = `
+    <div class="ph">
+      <h2><span class="sw ${cls}" aria-hidden="true"></span>${esc(yearLabel(S.yk))}</h2>
+      <span class="mut">${esc(thShort(rg.from))} – ${esc(thShort(rg.to))}${rg.partial ? ' (ยังไม่ครบปี)' : ''}${S.agg.tot.got < S.agg.tot.want ? ` · ข้อมูล ${S.agg.tot.got}/${S.agg.tot.want} เดือน` : ''}</span>
+    </div>`;
+  if (rg.future) { el.innerHTML = head + `<div class="empty">${icon('box')}ปีนี้ยังไม่เริ่ม</div>`; return; }
+  if (waitPer) { el.innerHTML = head + `<div class="empty">${icon('refresh')}กำลังนับจำนวนผู้ป่วย (คน)…</div>`; return; }
+  if (o.metric === 'pp' && per && per.err) { el.innerHTML = head + `<div class="empty">${icon('alert')}${esc(per.err)}</div>`; return; }
+  if (!S.top.length) {
+    el.innerHTML = head + `<div class="empty">${icon('box')}${S.agg.tot.got ? `ไม่มีโรคที่ผ่านเกณฑ์ขั้นต่ำ ${fmtN(curMin())} ${unitN()}` : (state.busy ? 'กำลังโหลด…' : 'ไม่มีข้อมูล')}</div>`;
+    return;
+  }
+  const max = Math.max(...v.A.top.map(a => a.v), ...v.B.top.map(a => a.v), 1);   // สเกลเดียวกันทั้งสองปี
+  const otherRank = other ? new Map(other.all.map(a => [a.key, a.rank])) : null;
+  const rows = S.top.map(a => {
+    const nm = nameOf(a.key);
+    let mv = '';
+    if (otherRank) {
+      const r0 = otherRank.get(a.key);
+      if (r0 == null) mv = `<span class="mv new" title="${esc(yearLabel(other.yk, true))} ไม่ผ่านเกณฑ์/ไม่มีข้อมูล">ใหม่</span>`;
+      else if (r0 === a.rank) mv = `<span class="mv" title="${esc(yearLabel(other.yk, true))} อันดับ ${r0}">คงที่</span>`;
+      else mv = `<span class="mv" title="${esc(yearLabel(other.yk, true))} อันดับ ${r0}">${icon(r0 > a.rank ? 'up' : 'dn')}${Math.abs(r0 - a.rank)}<span class="vh">${r0 > a.rank ? ' อันดับขึ้น' : ' อันดับลง'} จาก ${r0}</span></span>`;
+    }
+    const w = Math.max(0.5, a.v / max * 100);
+    const sub = o.metric === 'pp' ? `${fmtN(a.p)} คน` : o.metric === 'sum' ? `${fmtN(a.c)} ${unitN()} · เฉลี่ย ${fmtN(a.avg)}` : `${fmtN(a.c)} ${unitN()}`;
+    const full = `${dispCode(a.key)} ${nm ? nm.e : ''}${nm && nm.t ? ' / ' + nm.t : ''}`;
+    return `<li><button type="button" class="rk" data-k="${esc(a.key)}" title="${esc(full)}">
+      <span class="no">${a.rank}</span>
+      <span class="dx"><span class="cd">${esc(dispCode(a.key))}</span><span class="nm">${nm ? esc(nm.e || nm.t) + (nm.t && nm.e ? `<small>${esc(nm.t)}</small>` : '') : '<span class="dim">ไม่พบชื่อใน icd101</span>'}</span></span>
+      ${mv}
+      <span class="br"><span class="track"><span class="fill" style="inline-size:${w.toFixed(2)}%"></span></span><span class="v">${cellVal(a, o.metric)}</span><span class="n">${esc(sub)}</span></span>
+    </button></li>`;
+  }).join('');
+  el.innerHTML = head + `<ol class="rl">${rows}</ol>`;
+}
+
+// ---------- ตารางรายปี: 20 อันดับ + ค่าเฉลี่ยต่อครั้ง/case แยกหมวด
+const collator = new Intl.Collator('th', { numeric: true, sensitivity: 'base' });
+function tableCols(v, side) {
+  const ipd = v.type === 'ipd', pp = state.opt.metric === 'pp', per = ipd ? 'case' : 'ครั้ง';
+  const c = [
+    { k: 'rank', lb: 'อันดับ', asc: true },
+    { k: 'code', lb: 'รหัส', l: true, asc: true },
+    { k: 'name', lb: 'ชื่อโรค', l: true, asc: true },
+    { k: 'c', lb: ipd ? 'จำนวน case' : 'จำนวนครั้ง' },
+  ];
+  if (pp) c.push({ k: 'p', lb: 'จำนวนคน' });
+  c.push({ k: 's', lb: 'ค่าบริการรวม (บาท)' }, { k: 'avg', lb: `เฉลี่ย/${per} (บาท)` });
+  if (pp) c.push({ k: 'pp', lb: 'เฉลี่ย/คน (บาท)' });
+  const gi = c.length;
+  GROUPS.forEach((g, i) => c.push({ k: 'g.' + g.k, lb: g.lb, grp: true, first: i === 0 }));
+  if (ipd && state.ipdLos) c.push({ k: 'alos', lb: 'วันนอนเฉลี่ย', d1: true });
+  if (side === 'b') c.push({ k: 'prev', lb: `อันดับ${yearLabel(v.A.yk, true)}`, asc: true }, { k: 'chg', lb: 'เปลี่ยนแปลง' });
+  if (c[gi + GROUPS.length]) c[gi + GROUPS.length].sep = true;
+  return c;
+}
+function tableRows(v, side) {
+  const S = side === 'a' ? v.A : v.B, O = v.A;
+  return S.top.map(a => {
+    const b = brkOf(v.type, S, a.key), done = b.complete && a.c > 0, g = {};
+    let gMax = '', mx = 0;
+    GROUPS.forEach(x => {
+      g[x.k] = done ? b.g[x.k] / a.c : null;
+      if (done && g[x.k] > mx) { mx = g[x.k]; gMax = x.k; }
+    });
+    const n = nameOf(a.key), o = side === 'b' ? O.agg.by.get(a.key) : null;
+    return {
+      key: a.key, rank: a.rank, code: a.key, name: n ? (n.e || n.t) : '~',
+      c: a.c, p: a.p, s: a.s, avg: a.avg, pp: a.pp, alos: a.alos, n: a.n, los: a.los,
+      g, gs: b.g, gDone: done, gMax,
+      prev: o ? o.rank : null, chg: side === 'b' ? pctChg(o ? o.v : null, a.v) : null,
+    };
+  });
+}
+const rowVal = (r, k) => (k.startsWith('g.') ? r.g[k.slice(2)] : r[k]) ?? null;
+function sortList(rows, st) {
+  const f = st.dir === 'ascending' ? 1 : -1, txt = st.key === 'code' || st.key === 'name';
+  return rows.slice().sort((r1, r2) => {
+    const a = rowVal(r1, st.key), b = rowVal(r2, st.key);
+    if (a == null && b == null) return r1.rank - r2.rank;
+    if (a == null) return 1;            // ค่าว่างไว้ท้ายเสมอ
+    if (b == null) return -1;
+    return f * (txt ? collator.compare(String(a), String(b)) : a - b) || r1.rank - r2.rank;
+  });
+}
+function renderTables(v) {
+  $('tables').innerHTML = tableHtml(v, 'a') + tableHtml(v, 'b');
+}
+function tableHtml(v, side) {
+  const S = side === 'a' ? v.A : v.B, rg = yearRange(S.yk), o = state.opt, ipd = v.type === 'ipd';
+  const cols = tableCols(v, side), rows = tableRows(v, side);
+  state.tdata[side] = rows;
+  const st = state.sortT[side] || (state.sortT[side] = { key: 'rank', dir: 'ascending' });
+  const id = 'tbl-' + side;
+  const cTop = rows.reduce((t, r) => t + r.c, 0), sTop = rows.reduce((t, r) => t + r.s, 0);
+  const tot = S.agg.tot;
+  const share = tot.s > 0 && rows.length ? ` = ${nf1.format(sTop / tot.s * 100)}% ของค่าบริการทั้ง รพ. (${fmtMil(tot.s)} บาท)` : '';
+  const cap = `<caption><span class="sw ${side}" aria-hidden="true"></span>${esc(yearLabel(S.yk))} · ${TOP_N} อันดับโรค ${esc(metricWord())}
+    <span class="mut">${rows.length ? `รวม ${rows.length} โรค ${fmtMil(sTop)} บาท${share}` : ''}${side === 'b' ? ` · เปลี่ยนแปลง = ${esc(metricShort())}เทียบ${esc(yearLabel(v.A.yk, true))}` : ''} · กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียด</span></caption>`;
+  const cls = c => [c.l ? 'l' : '', c.grp && c.first ? 'gc0' : '', c.sep ? 'sepa' : ''].filter(Boolean).join(' ');
+  const th = (c, rs) => `<th scope="col"${rs ? ' rowspan="2"' : ''}${cls(c) ? ` class="${cls(c)}"` : ''}${st.key === c.k ? ` aria-sort="${st.dir}"` : ''}><button type="button" commandfor="${id}" command="--sort" data-k="${c.k}" data-side="${side}">${esc(c.lb)}${icon('sort')}</button></th>`;
+  const gi = cols.findIndex(c => c.grp);
+  const thead = `<thead>
+    <tr>${cols.slice(0, gi).map(c => th(c, true)).join('')}<th scope="colgroup" colspan="${GROUPS.length}" class="grp gc0">เฉลี่ยต่อ${ipd ? ' case' : 'ครั้ง'} แยกหมวด (บาท)</th>${cols.slice(gi + GROUPS.length).map(c => th(c, true)).join('')}</tr>
+    <tr>${cols.filter(c => c.grp).map(c => th(c)).join('')}</tr></thead>`;
+  const wait = state.brkErr ? '–' : '…';
+  const cell = (r, c) => {
+    const x = rowVal(r, c.k), k = cls(c);
+    const td = (txt, extra) => `<td${k || extra ? ` class="${[k, extra].filter(Boolean).join(' ')}"` : ''}>${txt}</td>`;
+    if (c.k === 'rank') return td(`<b>${r.rank}</b>`);
+    if (c.k === 'code') return td(`<b>${esc(dispCode(r.key))}</b>`);
+    if (c.k === 'name') {
+      const n = nameOf(r.key);
+      return td(n ? esc(n.e || n.t) + (n.t && n.e ? `<small>${esc(n.t)}</small>` : '') : '<span class="dim">ไม่พบชื่อใน icd101</span>', 'nm');
+    }
+    if (c.grp) return x == null ? td(r.gDone ? '–' : wait, 'gc dim') : td(fmtN(x), r.gMax === c.k.slice(2) ? 'gc gmax' : 'gc');
+    if (c.k === 'chg') return td(x == null ? '<span class="dim">–</span>' : dlt(x));
+    if (x == null) return td('–', 'dim');
+    if (c.k === 'prev') return td(String(x));
+    return td(c.d1 ? fmtD1(x) : fmtN(x));
+  };
+  let body;
+  if (rows.length) {
+    body = sortList(rows, st).map(r => `<tr data-k="${esc(r.key)}" tabindex="0">${cols.map(c => cell(r, c)).join('')}</tr>`).join('');
+  } else {
+    const msg = rg.future ? 'ปีนี้ยังไม่เริ่ม'
+      : o.metric === 'pp' && !S.per ? 'กำลังนับจำนวนผู้ป่วย (คน)…'
+      : o.metric === 'pp' && S.per && S.per.err ? S.per.err
+      : tot.got ? `ไม่มีโรคที่ผ่านเกณฑ์ขั้นต่ำ ${fmtN(curMin())} ${unitN()}/ปี`
+      : state.busy ? 'กำลังโหลด…' : 'ไม่มีข้อมูล';
+    body = `<tr class="none"><td colspan="${cols.length}" class="empty">${esc(msg)}</td></tr>`;
+  }
+  let tfoot = '';
+  if (rows.length) {
+    const allDone = rows.every(r => r.gDone);
+    const nTop = rows.reduce((t, r) => t + r.n, 0), losTop = rows.reduce((t, r) => t + r.los, 0);
+    const fc = c => {
+      const k = cls(c);
+      let t = '';
+      if (c.k === 'c') t = fmtN(cTop);
+      else if (c.k === 's') t = fmtN(sTop);
+      else if (c.k === 'avg') t = fmtN(cTop ? sTop / cTop : null);
+      else if (c.grp) t = allDone && cTop ? fmtN(rows.reduce((s, r) => s + r.gs[c.k.slice(2)], 0) / cTop) : wait;
+      else if (c.k === 'alos') t = fmtD1(nTop ? losTop / nTop : null);
+      return `<td${k ? ` class="${k}"` : ''}>${t}</td>`;
+    };
+    tfoot = `<tfoot><tr><td class="l" colspan="3">รวม ${rows.length} อันดับ</td>${cols.slice(3).map(fc).join('')}</tr></tfoot>`;
+  }
+  return `<section class="card tcard"><div class="tw"><table class="rt" id="${id}">${cap}${thead}<tbody>${body}</tbody>${tfoot}</table></div></section>`;
+}
+function sortTable(btn) {
+  const side = btn.dataset.side, k = btn.dataset.k, v = state.view;
+  if (!v || !state.tdata[side]) return;
+  const c = tableCols(v, side).find(x => x.k === k); if (!c) return;
+  const cur = state.sortT[side] || { key: 'rank', dir: 'ascending' };
+  const dir = cur.key === k ? (cur.dir === 'ascending' ? 'descending' : 'ascending') : (c.asc ? 'ascending' : 'descending');
+  state.sortT[side] = { key: k, dir };
+  const tbl = $('tbl-' + side);
+  tbl.querySelectorAll('thead th').forEach(h => h.removeAttribute('aria-sort'));
+  btn.closest('th').setAttribute('aria-sort', dir);
+  const tb = tbl.tBodies[0], byKey = new Map([...tb.rows].map(r => [r.dataset.k, r]));
+  sortList(state.tdata[side], state.sortT[side]).forEach(r => {
+    const tr = byKey.get(r.key); if (!tr) return;
+    if (tb.moveBefore) { try { tb.moveBefore(tr, null); return; } catch {} }
+    tb.appendChild(tr);
+  });
+  $('sortStatus').textContent = `${yearLabel(side === 'a' ? v.A.yk : v.B.yk, true)}: เรียงตาม ${c.lb} ${dir === 'ascending' ? 'น้อยไปมาก' : 'มากไปน้อย'}`;
+}
+
+function renderFoot(v) {
+  const t = v.B.agg.tot, parts = [], opd = v.type === 'opd';
+  if (t.n) parts.push(`${yearLabel(v.B.yk, true)}: ไม่มีรหัสวินิจฉัยหลัก (pdx ว่าง) ${fmtN(t.nodx)} ${unitN()} (${nf1.format(t.nodx / t.n * 100)}%) — ไม่ถูกจัดอันดับ`);
+  parts.push(opd ? 'ที่มา: vn_stat (1 แถว = 1 ครั้งบริการ, ค่าบริการ = income)' : `ที่มา: an_stat นับตามวันจำหน่าย (dchdate)${state.ipdLos ? ', วันนอน = admdate' : ''}${state.ipdRw ? ', AdjRW = adjrw' : ''}`);
+  parts.push(`เฉลี่ยแยกหมวด = opitemrece.sum_price ของ${opd ? ' visit (ไม่รวมรายการผู้ป่วยใน)' : ' AN'} จัดกลุ่มตามหมวด income ÷ จำนวน${opd ? 'ครั้ง' : ' case'} — ผลรวมทุกหมวดอาจต่างจาก ${opd ? 'vn_stat' : 'an_stat'}.income เล็กน้อย · แก้การจัดกลุ่มได้ที่ปุ่ม "หมวดค่าใช้จ่าย"`);
+  if (state.brkErr) parts.push(state.brkErr);
+  if (state.opt.grp === 'cat3') { const ap = (v.A.per && v.A.per.approx) || (v.B.per && v.B.per.approx); if (ap) parts.push('จำนวนคนในหมวด 3 หลักเป็นค่าประมาณ (รวมจากรายรหัส)'); }
+  const pe = [v.A.per, v.B.per].find(p => p && p.err); if (pe) parts.push(pe.err);
+  if (state.loadedAt) parts.push('ดึงข้อมูลล่าสุด ' + state.loadedAt.toLocaleString('th-TH'));
+  parts.push(`${APP_NAME} ${APP_VERSION}${state.demo ? ' · ข้อมูลจำลอง' : ''}`);
+  $('foot').innerHTML = parts.map(p => `<span>${esc(p)}</span>`).join('');
+}
+
+// ============================================================ รายละเอียดโรค
+function detSide(S, key) {
+  const a = S.agg.by.get(key);
+  return a ? enrich(Object.assign({}, a, { rank: a.rank ?? null }), S.per) : null;
+}
+function monthly(type, yk, key) {
+  const grp = state.opt.grp;
+  return monthsOf(yk).map(mo => {
+    const rows = state.mon.get(`${type}|${mo.ym}`);
+    if (!rows) return null;
+    let n = 0, np = 0, s = 0;
+    for (const r of rows) {
+      const c = normCode(r[0]); if (!c) continue;
+      if ((grp === 'cat3' ? c.slice(0, 3) : c) !== key) continue;
+      n += r[1]; np += r[2]; s += r[3];
+    }
+    const c = state.opt.exZero ? np : n;
+    return { idx: mo.idx, ym: mo.ym, n: c, s, avg: c > 0 ? s / c : null };
+  });
+}
+async function openDetail(key) {
+  const v = state.view; if (!v) return;
+  state.det = key;
+  const nm = nameOf(key);
+  $('detTitle').textContent = `${dispCode(key)} ${nm ? (nm.e || nm.t) : ''}`;
+  $('detSub').textContent = [nm && nm.e && nm.t ? nm.t : '', state.opt.grp === 'cat3' ? 'หมวด 3 หลัก (รวมรหัสย่อย)' : '', v.type === 'opd' ? 'ผู้ป่วยนอก' : 'ผู้ป่วยใน'].filter(Boolean).join(' · ');
+  drawDetail(v, key);
+  if (!$('dlgDet').open) $('dlgDet').showModal();
+  const r = await ensureBreakdown(v.type, [v.A, v.B], [key]);
+  if (r.err) state.brkErr = r.err;
+  if (state.det === key && $('dlgDet').open) drawDetail(state.view || v, key);
+}
+function drawDetail(v, key) {
+  const A = detSide(v.A, key), B = detSide(v.B, key), ipd = v.type === 'ipd', u = unitN();
+  const la = yearLabel(v.A.yk, true), lb = yearLabel(v.B.yk, true);
+  const rowsDef = [
+    ['อันดับ', x => x && x.rank ? String(x.rank) : '–', null],
+    [`จำนวน${ipd ? ' case' : 'ครั้งบริการ'}`, x => fmtN(x && x.c), x => x && x.c],
+    ['จำนวนผู้ป่วย (คน)', x => x && x.p != null ? fmtN(x.p) : '–', x => x && x.p],
+    ['ค่าบริการรวม (บาท)', x => fmtN(x && x.s), x => x && x.s],
+    [`เฉลี่ยต่อ${ipd ? ' case' : 'ครั้ง'} (บาท)`, x => fmtN(x && x.avg), x => x && x.avg],
+    ['เฉลี่ยต่อราย (บาท)', x => fmtN(x && x.pp), x => x && x.pp],
+    [`สูงสุดต่อ${ipd ? ' case' : 'ครั้ง'} (บาท)`, x => fmtN(x && x.mx), x => x && x.mx],
+  ];
+  if (ipd && state.ipdLos) rowsDef.push(['วันนอนเฉลี่ย (วัน)', x => fmtD1(x && x.alos), x => x && x.alos]);
+  if (ipd && state.ipdRw) rowsDef.push(['AdjRW เฉลี่ย', x => fmtD2(x && x.arw), x => x && x.arw]);
+  const stat = `<table class="dt"><thead><tr><th class="l">รายการ</th><th><span class="sw a" aria-hidden="true"></span> ${esc(la)}</th><th><span class="sw b" aria-hidden="true"></span> ${esc(lb)}</th><th>เปลี่ยนแปลง</th></tr></thead><tbody>
+    ${rowsDef.map(([l, f, g]) => `<tr><td class="l">${esc(l)}</td><td>${f(A)}</td><td>${f(B)}</td><td>${g ? dlt(pctChg(g(A), g(B))) : ''}</td></tr>`).join('')}
+  </tbody></table>`;
+  const minNote = [A, B].some(x => x && !x.rank) ? `<p class="mut" style="margin-top:6px">ไม่มีอันดับ = จำนวน${ipd ? ' case ' : 'ครั้ง'}ต่ำกว่าเกณฑ์ขั้นต่ำ ${fmtN(curMin())} ${u}/ปี${state.opt.exZ && key[0] === 'Z' ? ' หรือเป็นหมวด Z ที่ตั้งให้ไม่รวม' : ''}</p>` : '';
+  const ma = monthly(v.type, v.A.yk, key), mb = monthly(v.type, v.B.yk, key);
+  const labels = monthLabelsFor(v);
+  const trend = `<h3>ค่าบริการเฉลี่ยต่อ${ipd ? ' case' : 'ครั้ง'} รายเดือน <span class="legend"><span><span class="sw a"></span>${esc(la)}</span><span><span class="sw b"></span>${esc(lb)}</span></span></h3>
+    <div class="chart" id="trend">${trendSvg(ma, mb, labels)}<div class="tip" id="tip" hidden></div></div>
+    <details><summary>ดูเป็นตาราง</summary><table class="dt"><thead><tr><th class="l">เดือน</th><th>${esc(la)} ${u}</th><th>${esc(la)} เฉลี่ย</th><th>${esc(lb)} ${u}</th><th>${esc(lb)} เฉลี่ย</th></tr></thead><tbody>
+    ${labels.map((l, i) => `<tr><td class="l">${esc(l)}</td><td>${ma[i] ? fmtN(ma[i].n) : '–'}</td><td>${ma[i] ? fmtN(ma[i].avg) : '–'}</td><td>${mb[i] ? fmtN(mb[i].n) : '–'}</td><td>${mb[i] ? fmtN(mb[i].avg) : '–'}</td></tr>`).join('')}
+    </tbody></table></details>`;
+  $('detBody').innerHTML = stat + minNote + trend + breakdownHtml(v, key, A, B);
+  wireTrend(ma, mb, labels, la, lb);
+}
+function monthLabelsFor(v) {
+  // ทั้งสองปีใช้การนับปีเดียวกัน — ป้ายเดือนตามปีงบ/ปีปฏิทิน
+  return monLabels(v.B.yk);
+}
+
+// ---------- กราฟเส้นรายเดือน (SVG)
+const TW = 680, TH = 230, PL = 64, PR = 14, PT = 14, PB = 30;
+function niceStep(max, n) {
+  const raw = max / n, p = 10 ** Math.floor(Math.log10(raw || 1)), m = raw / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+}
+function trendSvg(ma, mb, labels) {
+  const vals = [...ma, ...mb].filter(x => x && fin(x.avg)).map(x => x.avg);
+  if (!vals.length) return '<div class="empty">ไม่มีข้อมูลรายเดือน</div>';
+  const step = niceStep(Math.max(...vals), 4), ymax = Math.ceil(Math.max(...vals) / step) * step || 1;
+  const X = i => PL + (TW - PL - PR) * (i + 0.5) / 12, Y = vv => PT + (TH - PT - PB) * (1 - vv / ymax);
+  let g = '';
+  for (let t = 0; t <= ymax + 1e-9; t += step) g += `<line x1="${PL}" x2="${TW - PR}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="var(${t === 0 ? '--axis' : '--grid'})" stroke-width="1"/><text x="${PL - 8}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--ink-3)" style="font-variant-numeric:tabular-nums">${fmtN(t)}</text>`;
+  labels.forEach((l, i) => { g += `<text x="${X(i).toFixed(1)}" y="${TH - 9}" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">${esc(l)}</text>`; });
+  const line = (arr, col) => {
+    let d = '', pen = false, dots = '';
+    arr.forEach((p, i) => {
+      if (p && fin(p.avg)) { d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.avg).toFixed(1)}`; pen = true; dots += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.avg).toFixed(1)}" r="4" fill="var(${col})" stroke="var(--surface)" stroke-width="2"/>`; }
+      else pen = false;
+    });
+    return `<path d="${d}" fill="none" stroke="var(${col})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+  };
+  return `<svg viewBox="0 0 ${TW} ${TH}" role="img" aria-label="กราฟค่าบริการเฉลี่ยรายเดือน (ใช้ลูกศรซ้าย/ขวาเพื่ออ่านค่าแต่ละเดือน)" tabindex="0" id="trendSvg">
+    ${g}<line id="xh" x1="0" x2="0" y1="${PT}" y2="${TH - PB}" stroke="var(--line-2)" stroke-width="1" visibility="hidden"/>
+    ${line(ma, '--ya')}${line(mb, '--yb')}
+    <rect x="${PL}" y="${PT}" width="${TW - PL - PR}" height="${TH - PT - PB}" fill="transparent" id="trendHit"/>
+  </svg>`;
+}
+function wireTrend(ma, mb, labels, la, lb) {
+  const svg = $('trendSvg'); if (!svg) return;
+  const tip = $('tip'), xh = svg.querySelector('#xh');
+  let cur = -1;
+  const show = i => {
+    cur = i;
+    if (i < 0) { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); return; }
+    const x = PL + (TW - PL - PR) * (i + 0.5) / 12;
+    xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
+    const r = svg.getBoundingClientRect(), box = $('trend').getBoundingClientRect();
+    const line = (p, cls, l) => `<div><span class="sw ${cls}"></span>${esc(l)}: ${p && fin(p.avg) ? `<b style="display:inline">${fmtN(p.avg)}</b>&nbsp;บาท · ${fmtN(p.n)} ${unitN()}` : 'ไม่มีข้อมูล'}</div>`;
+    tip.innerHTML = `<b>${esc(labels[i])}</b>${line(ma[i], 'a', la)}${line(mb[i], 'b', lb)}`;
+    tip.hidden = false;
+    // วางกล่องข้างเส้นแนวตั้ง (ไม่บังจุดของเดือนนั้น) และไม่ให้ล้นขอบกราฟ
+    const px = x / TW * r.width + r.left - box.left, w = tip.offsetWidth;
+    const left = px + 14 + w <= box.width ? px + 14 : Math.max(0, px - 14 - w);
+    tip.style.left = left + 'px';
+    tip.style.top = (r.top - box.top + 6) + 'px';
+  };
+  const idxAt = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * TW; const i = Math.floor((x - PL) / ((TW - PL - PR) / 12)); return i >= 0 && i < 12 ? i : -1; };
+  svg.addEventListener('pointermove', ev => show(idxAt(ev)));
+  svg.addEventListener('pointerleave', () => show(-1));
+  svg.addEventListener('blur', () => show(-1));
+  svg.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); show(Math.min(11, Math.max(0, (cur < 0 ? (ev.key === 'ArrowRight' ? -1 : 12) : cur) + (ev.key === 'ArrowRight' ? 1 : -1)))); }
+    else if (ev.key === 'Escape' && cur >= 0) { ev.preventDefault(); ev.stopPropagation(); show(-1); }
+  });
+}
+
+// ---------- หมวดค่าใช้จ่ายของโรค (จาก state.brkM ที่ดึงไว้แล้ว)
+const groupLb = k => (GROUPS.find(x => x.k === k) || { lb: k }).lb;
+function breakdownHtml(v, key, A, B) {
+  const ipd = v.type === 'ipd', la = yearLabel(v.A.yk, true), lb = yearLabel(v.B.yk, true);
+  const head = `<h3>ค่าบริการเฉลี่ยต่อ${ipd ? ' case' : 'ครั้ง'} แยกหมวด <span class="legend"><span><span class="sw a"></span>${esc(la)}</span><span><span class="sw b"></span>${esc(lb)}</span></span></h3>`;
+  const ba = A ? brkOf(v.type, v.A, key) : null, bb = B ? brkOf(v.type, v.B, key) : null;
+  if ((ba && !ba.complete) || (bb && !bb.complete)) {
+    return head + (state.brkErr ? `<p class="err">${esc(state.brkErr)}</p>` : `<div class="empty">${icon('refresh')}กำลังดึงรายการค่าใช้จ่ายจาก opitemrece…</div>`);
+  }
+  const ca = A ? A.c : 0, cb = B ? B.c : 0;
+  const pa = k => ba && ca ? ba.g[k] / ca : null, pb = k => bb && cb ? bb.g[k] / cb : null;
+  const max = Math.max(1, ...GROUPS.map(g => Math.max(pa(g.k) || 0, pb(g.k) || 0)));
+  const share = (x, t) => fin(x) && t > 0 && x > 0 ? ` <span class="dim">(${nf1.format(x / t * 100)}%)</span>` : '';
+  const bar = (x, cls) => `<span class="track"><span class="fill ${cls}" style="inline-size:${((x || 0) / max * 100).toFixed(1)}%"></span></span>`;
+  const rows = GROUPS.map(g => `<tr><td class="l">${esc(g.lb)}</td>
+      <td class="l"><div class="mini">${bar(pa(g.k), 'a')}${bar(pb(g.k), 'b')}</div></td>
+      <td>${fmtN(pa(g.k))}${share(ba && ba.g[g.k], ba && ba.tot)}</td><td>${fmtN(pb(g.k))}${share(bb && bb.g[g.k], bb && bb.tot)}</td><td>${dlt(pctChg(pa(g.k), pb(g.k)))}</td></tr>`).join('');
+  const ta = ba && ca ? ba.tot / ca : null, tb = bb && cb ? bb.tot / cb : null;
+  // หมวด income ของ HOSxP ที่รวมอยู่ในแต่ละกลุ่ม
+  const inc = new Map();
+  if (ba) ba.inc.forEach((s, g) => inc.set(g, { a: s, b: 0 }));
+  if (bb) bb.inc.forEach((s, g) => { const x = inc.get(g) || { a: 0, b: 0 }; x.b = s; inc.set(g, x); });
+  const order = new Map(GROUPS.map((x, i) => [x.k, i]));
+  const list = [...inc].map(([g, x]) => ({ g, nm: incName(g) || `หมวด ${g || '(ว่าง)'}`, grp: groupOf(g), pa: ca ? x.a / ca : null, pb: cb ? x.b / cb : null }))
+    .filter(x => (x.pa || 0) >= 0.5 || (x.pb || 0) >= 0.5)
+    .sort((x, y) => order.get(x.grp) - order.get(y.grp) || (y.pb || 0) - (x.pb || 0) || (y.pa || 0) - (x.pa || 0));
+  const incTbl = list.length ? `<details><summary>หมวดค่าใช้จ่ายของ HOSxP ที่รวมอยู่ (${list.length} หมวด)</summary>
+    <div class="tw"><table class="dt"><thead><tr><th class="l">รหัส</th><th class="l">หมวดใน HOSxP</th><th class="l">นับเป็น</th><th>${esc(la)}</th><th>${esc(lb)}</th></tr></thead><tbody>
+    ${list.map(x => `<tr><td class="l">${esc(x.g || '(ว่าง)')}</td><td class="l">${esc(x.nm)}</td><td class="l">${esc(groupLb(x.grp))}</td><td>${fmtN(x.pa)}</td><td>${fmtN(x.pb)}</td></tr>`).join('')}
+    </tbody></table></div><p class="mut" style="margin-top:6px">แก้ว่าหมวดไหนนับเป็นกลุ่มอะไรได้ที่ปุ่ม "หมวดค่าใช้จ่าย" ด้านบน</p></details>` : '';
+  return head + `<div class="tw"><table class="dt"><thead><tr><th class="l">กลุ่ม</th><th class="l">เปรียบเทียบ</th><th>${esc(la)} (บาท)</th><th>${esc(lb)} (บาท)</th><th>เปลี่ยนแปลง</th></tr></thead><tbody>
+    ${rows}
+    <tr><td class="l"><b>รวมทุกหมวด</b></td><td></td><td><b>${fmtN(ta)}</b></td><td><b>${fmtN(tb)}</b></td><td>${dlt(pctChg(ta, tb))}</td></tr>
+  </tbody></table></div>${incTbl}
+  <p class="mut" style="margin-top:6px">รวมจาก opitemrece.sum_price ของ${ipd ? ' AN ที่จำหน่ายในปี' : ' visit ในปี (ไม่รวมรายการผู้ป่วยใน)'} หารด้วยจำนวน${ipd ? ' case' : 'ครั้ง'} — อาจต่างจากยอด ${ipd ? 'an_stat' : 'vn_stat'}.income เล็กน้อย</p>`;
+}
+
+// ---------- ตั้งค่า: หมวด income ของ HOSxP → กลุ่มค่าใช้จ่าย
+function grpTotals() {
+  const v = state.view, tot = new Map();
+  if (!v) return tot;
+  [v.A, v.B].forEach(S => v.union.forEach(u => brkOf(v.type, S, u.key).inc.forEach((s, g) => tot.set(g, (tot.get(g) || 0) + s))));
+  return tot;
+}
+async function openGrp() {
+  $('grpBody').innerHTML = '<tr><td colspan="4" class="l mut">กำลังอ่านหมวดค่าใช้จ่ายจาก HOSxP…</td></tr>';
+  if (!$('dlgGrp').open) $('dlgGrp').showModal();
+  if (state.conn || state.demo) await loadIncomeNames();
+  drawGrp(false);
+}
+function drawGrp(useGuess) {
+  const tot = grpTotals();
+  const list = [...new Set([...(state.incNames ? state.incNames.keys() : []), ...tot.keys()])].sort(collator.compare);
+  if (!list.length) {
+    $('grpBody').innerHTML = `<tr><td colspan="4" class="l mut">${state.conn || state.demo ? 'อ่านตาราง income ไม่ได้ — ลองใหม่อีกครั้ง' : 'ยังไม่ได้เชื่อมต่อ BMS Session'}</td></tr>`;
+    return;
+  }
+  $('grpBody').innerHTML = list.map(g => {
+    const nm = incName(g), cur = useGuess ? guessGroup(nm) : groupOf(g);
+    return `<tr><td class="l">${esc(g || '(ว่าง)')}</td><td class="l">${esc(nm || '–')}</td><td>${tot.has(g) ? fmtN(tot.get(g)) : '<span class="dim">–</span>'}</td>
+      <td class="l"><select data-g="${esc(g)}" aria-label="${esc((nm || 'หมวด ' + g) + ' นับเป็น')}">${GROUPS.map(x => `<option value="${x.k}"${x.k === cur ? ' selected' : ''}>${esc(x.lb)}</option>`).join('')}</select></td></tr>`;
+  }).join('');
+}
+function saveGrp() {
+  document.querySelectorAll('#grpBody select[data-g]').forEach(s => {
+    const g = s.dataset.g;
+    if (s.value === guessGroup(incName(g))) state.gmap.delete(g); else state.gmap.set(g, s.value);
+  });
+  gmapSave();
+  $('dlgGrp').close();
+  render();
+  if ($('dlgDet').open && state.det && state.view) drawDetail(state.view, state.det);
+}
+
+// ============================================================ ส่งออก
+function exportCsv() {
+  const v = state.view; if (!v) return;
+  const ipd = v.type === 'ipd', per = ipd ? 'case' : 'ครั้ง';
+  const head = ['ปี', 'อันดับ', 'รหัส ICD-10', 'ชื่อโรค (EN)', 'ชื่อโรค (TH)', ipd ? 'จำนวน case' : 'จำนวนครั้ง', 'จำนวนคน', 'ค่าบริการรวม', `เฉลี่ยต่อ${per}`, 'เฉลี่ยต่อราย', `สูงสุดต่อ${per}`,
+    ...GROUPS.map(g => `${g.lb} เฉลี่ยต่อ${per}`)];
+  if (ipd && state.ipdLos) head.push('วันนอนเฉลี่ย');
+  if (ipd && state.ipdRw) head.push('AdjRW เฉลี่ย');
+  const q = x => { const s = x == null ? '' : String(x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const n2 = x => fin(x) ? x.toFixed(2) : '';
+  const lines = [head.map(q).join(',')];
+  [v.A, v.B].forEach(S => S.top.forEach(a => {
+    const nm = nameOf(a.key) || {}, b = brkOf(v.type, S, a.key), done = b.complete && a.c > 0;
+    const row = [yearLabel(S.yk, true), a.rank, dispCode(a.key), nm.e || '', nm.t || '', a.c, a.p ?? '', n2(a.s), n2(a.avg), n2(a.pp), n2(a.mx),
+      ...GROUPS.map(g => done ? n2(b.g[g.k] / a.c) : '')];
+    if (ipd && state.ipdLos) row.push(n2(a.alos));
+    if (ipd && state.ipdRw) row.push(a.arw != null ? a.arw.toFixed(4) : '');
+    lines.push(row.map(q).join(','));
+  }));
+  lines.push('', q(`${metricText(v)} · ขั้นต่ำ ${curMin()} ${unitN()}/ปี${state.opt.exZero ? ' · ไม่นับครั้งที่ค่าบริการ 0' : ''}${state.opt.exZ ? ' · ไม่รวมหมวด Z' : ''}${state.opt.grp === 'cat3' ? ' · หมวด 3 หลัก' : ''} · ${state.db}`));
+  lines.push(q('เฉลี่ยแยกหมวด = opitemrece.sum_price จัดกลุ่มตามหมวด income ÷ จำนวน' + per));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `top${TOP_N}-${v.type}-${v.A.yk}-${v.B.yk}-${state.opt.metric}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ============================================================ เชื่อมต่อ
+function showConn(title, msg, isErr) {
+  $('connTitle').textContent = title; $('connMsg').textContent = msg;
+  $('connMsg').className = isErr ? 'err' : '';
+  if (!$('dlgConn').open) $('dlgConn').showModal();
+  setTimeout(() => $('sid').focus(), 50);
+}
+async function connect(sid) {
+  setStatus('warn', 'กำลังเชื่อมต่อ…', true);
+  const data = await fetchJson(proxied(`${PASTEJSON_URL}?Action=GET&code=${encodeURIComponent(sid)}`));
+  if (data.MessageCode !== 200) {
+    const msg = data.network ? explain(data) : data.nonJson ? `hosxp.net ตอบกลับผิดรูปแบบ (HTTP ${data.MessageCode})` : `Session ใช้ไม่ได้: ${data.Message || data.MessageCode}`;
+    setStatus('err', 'เชื่อมต่อไม่ได้'); showConn('เชื่อมต่อไม่สำเร็จ', msg, true); return;
+  }
+  const c = extractConn(data);
+  if (!c.apiUrl || !c.authKey) { setStatus('err', 'Session ไม่มีข้อมูล API'); showConn('Session ไม่สมบูรณ์', 'Session ถูกต้องแต่ไม่มี api_url / auth key สำหรับ /api/sql', true); return; }
+  state.conn = { apiUrl: c.apiUrl, authKey: c.authKey }; state.user = c.user || {}; state.demo = false;
+  lsSet(LS_SID, sid);
+  const v = await sql('SELECT version() AS v');
+  if (!ok(v)) { setStatus('err', 'ส่ง SQL ไม่ผ่าน'); showConn('เชื่อมต่อฐานข้อมูลไม่ได้', explain(v), true); return; }
+  const ver = str(v.data[0] && val(v.data[0], 'v'));
+  state.pg = ver ? /postgre/i.test(ver) : /postgre/i.test(str(state.user.bms_database_type));
+  state.engine = (state.pg ? 'PostgreSQL ' : 'MySQL ') + ((ver.match(/\d+\.\d+/) || [''])[0]);
+  const db = str(state.user.bms_database_name) || c.apiUrl.replace(/^https?:\/\//, '');
+  if (db !== state.db) { state.mon.clear(); state.per.clear(); state.names.clear(); state.brkM.clear(); state.brkSeen.clear(); state.incNames = null; state.brkErr = ''; }
+  state.db = db;
+  gmapLoad();
+  await probeSchema();
+  loadNamesLs();
+  if ($('dlgConn').open) $('dlgConn').close();
+  $('hdrSub').textContent = `${state.user.location || state.db} · ${state.db}`;
+  setStatus('ok', `${state.engine} · ${state.db}`);
+  load();
+}
+function sessionLost() {
+  if (!state.conn) return;
+  state.conn = null; lsDel(LS_SID); state.busy = false; progress(0, 0);
+  setStatus('err', 'Session หมดอายุ');
+  showConn('Session หมดอายุ', 'Session ถูกยกเลิกหรือหมดเวลา — วาง session ID ใหม่เพื่อแสดงผลต่อ (ข้อมูลที่ดึงแล้วยังอยู่)', true);
+}
+
+// ============================================================ ข้อมูลจำลอง
+function rng(seed) { let a = 0; for (const ch of seed) a = (a * 31 + ch.charCodeAt(0)) | 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// [รหัส, EN, TH, ครั้ง/เดือน, เฉลี่ย/ครั้ง, สัดส่วนคน/ครั้ง, กลุ่มค่าใช้จ่าย]
+const DEMO_OPD = [
+  ['Z511', 'Chemotherapy session for neoplasm', 'การให้เคมีบำบัดสำหรับเนื้องอก', 190, 18600, 0.16, 'chemo'],
+  ['H353', 'Degeneration of macula and posterior pole', 'จอประสาทตาเสื่อม', 38, 17400, 0.28, 'inj'],
+  ['C509', 'Malignant neoplasm of breast, unspecified', 'มะเร็งเต้านม', 260, 9700, 0.2, 'chemo'],
+  ['C349', 'Malignant neoplasm of bronchus or lung, unspecified', 'มะเร็งปอด', 72, 15900, 0.22, 'chemo'],
+  ['C189', 'Malignant neoplasm of colon, unspecified', 'มะเร็งลำไส้ใหญ่', 95, 12400, 0.2, 'chemo'],
+  ['C220', 'Liver cell carcinoma', 'มะเร็งเซลล์ตับ', 42, 13300, 0.3, 'chemo'],
+  ['C56', 'Malignant neoplasm of ovary', 'มะเร็งรังไข่', 31, 16200, 0.2, 'chemo'],
+  ['C61', 'Malignant neoplasm of prostate', 'มะเร็งต่อมลูกหมาก', 64, 11100, 0.26, 'inj'],
+  ['Z940', 'Kidney transplant status', 'ภาวะหลังปลูกถ่ายไต', 26, 14600, 0.1, 'drug'],
+  ['C910', 'Acute lymphoblastic leukaemia', 'มะเร็งเม็ดเลือดขาวชนิดเฉียบพลัน', 14, 21800, 0.15, 'chemo'],
+  ['D610', 'Constitutional aplastic anaemia', 'โรคไขกระดูกฝ่อแต่กำเนิด', 2, 26500, 0.4, 'blood'],
+  ['N185', 'Chronic kidney disease, stage 5', 'โรคไตเรื้อรังระยะที่ 5', 310, 4300, 0.14, 'renal'],
+  ['Z491', 'Extracorporeal dialysis', 'การฟอกเลือดด้วยเครื่องไตเทียม', 420, 2150, 0.07, 'renal'],
+  ['B24', 'Unspecified human immunodeficiency virus [HIV] disease', 'โรคติดเชื้อเอชไอวี', 150, 3800, 0.3, 'drug'],
+  ['H251', 'Senile nuclear cataract', 'ต้อกระจกในผู้สูงอายุ', 120, 7600, 0.5, 'proc'],
+  ['I500', 'Congestive heart failure', 'หัวใจล้มเหลว', 140, 3500, 0.3, 'drug'],
+  ['I48', 'Atrial fibrillation and flutter', 'หัวใจห้องบนเต้นผิดจังหวะ', 90, 2900, 0.3, 'drug'],
+  ['I251', 'Atherosclerotic heart disease', 'โรคหลอดเลือดหัวใจตีบ', 210, 2600, 0.28, 'drug'],
+  ['K746', 'Other and unspecified cirrhosis of liver', 'ตับแข็ง', 70, 3100, 0.3, 'drug'],
+  ['F209', 'Schizophrenia, unspecified', 'โรคจิตเภท', 150, 1900, 0.15, 'drug'],
+  ['G409', 'Epilepsy, unspecified', 'โรคลมชัก', 85, 2400, 0.22, 'drug'],
+  ['M170', 'Primary gonarthrosis, bilateral', 'ข้อเข่าเสื่อมทั้งสองข้าง', 200, 1400, 0.3, 'drug'],
+  ['E119', 'Type 2 diabetes mellitus without complications', 'เบาหวานชนิดที่ 2 ไม่มีภาวะแทรกซ้อน', 2400, 980, 0.22, 'drug'],
+  ['E112', 'Type 2 diabetes mellitus with renal complications', 'เบาหวานชนิดที่ 2 มีภาวะแทรกซ้อนทางไต', 420, 1650, 0.25, 'drug'],
+  ['I10', 'Essential (primary) hypertension', 'ความดันโลหิตสูง', 3200, 720, 0.24, 'drug'],
+  ['E785', 'Hyperlipidaemia, unspecified', 'ไขมันในเลือดสูง', 900, 650, 0.3, 'drug'],
+  ['D500', 'Iron deficiency anaemia secondary to blood loss', 'โลหิตจางจากการเสียเลือด', 120, 600, 0.5, 'lab'],
+  ['N390', 'Urinary tract infection, site not specified', 'กระเพาะปัสสาวะอักเสบ', 250, 520, 0.85, 'lab'],
+  ['K297', 'Gastritis, unspecified', 'กระเพาะอาหารอักเสบ', 400, 420, 0.8, 'drug'],
+  ['R509', 'Fever, unspecified', 'ไข้ไม่ทราบสาเหตุ', 300, 380, 0.9, 'lab'],
+  ['J029', 'Acute pharyngitis, unspecified', 'คออักเสบเฉียบพลัน', 700, 280, 0.9, 'drug'],
+  ['J00', 'Acute nasopharyngitis [common cold]', 'ไข้หวัด', 900, 210, 0.9, 'drug'],
+  ['Z000', 'General medical examination', 'ตรวจสุขภาพทั่วไป', 600, 350, 0.95, 'lab'],
+  ['Z349', 'Supervision of normal pregnancy, unspecified', 'ฝากครรภ์ปกติ', 300, 450, 0.18, 'lab'],
+  ['S610', 'Open wound of finger(s) without damage to nail', 'แผลเปิดที่นิ้วมือ', 150, 640, 0.95, 'proc'],
+  ['M545', 'Low back pain', 'ปวดหลังส่วนล่าง', 380, 460, 0.7, 'rehab'],
+  ['K021', 'Caries of dentine', 'ฟันผุถึงชั้นเนื้อฟัน', 260, 520, 0.8, 'dent'],
+];
+// [รหัส, EN, TH, case/เดือน, เฉลี่ย/case, วันนอน, AdjRW, กลุ่ม]
+const DEMO_IPD = [
+  ['J960', 'Acute respiratory failure', 'ระบบหายใจล้มเหลวเฉียบพลัน', 18, 212000, 13, 7.4, 'icu'],
+  ['P071', 'Other low birth weight', 'ทารกน้ำหนักแรกเกิดน้อย', 12, 186000, 25, 8.5, 'icu'],
+  ['I710', 'Dissection of aorta [any part]', 'หลอดเลือดแดงใหญ่ฉีกเซาะ', 0.5, 455000, 15, 12.1, 'surg'],
+  ['T310', 'Burns involving less than 10% of body surface', 'แผลไหม้น้อยกว่าร้อยละ 10', 4, 176000, 20, 5.5, 'proc'],
+  ['S0650', 'Traumatic subdural haemorrhage', 'เลือดออกใต้เยื่อหุ้มสมองจากอุบัติเหตุ', 15, 161000, 14, 6.2, 'surg'],
+  ['C189', 'Malignant neoplasm of colon, unspecified', 'มะเร็งลำไส้ใหญ่', 9, 154000, 11, 4.1, 'surg'],
+  ['I200', 'Unstable angina', 'เจ็บหน้าอกจากหัวใจขาดเลือดไม่คงที่', 14, 146000, 4, 3.4, 'cath'],
+  ['I619', 'Intracerebral haemorrhage, unspecified', 'เลือดออกในสมอง', 18, 134000, 12, 4.8, 'icu'],
+  ['S7200', 'Fracture of neck of femur, closed', 'กระดูกต้นขาส่วนคอหัก', 22, 119000, 10, 3.6, 'implant'],
+  ['I214', 'Acute subendocardial myocardial infarction', 'กล้ามเนื้อหัวใจขาดเลือดเฉียบพลัน (NSTEMI)', 25, 98000, 5, 3.1, 'cath'],
+  ['A419', 'Sepsis, unspecified', 'ภาวะติดเชื้อในกระแสเลือด', 60, 72000, 9, 2.9, 'icu'],
+  ['C509', 'Malignant neoplasm of breast, unspecified', 'มะเร็งเต้านม', 20, 62000, 5, 2.2, 'surg'],
+  ['I639', 'Cerebral infarction, unspecified', 'สมองขาดเลือด', 55, 46000, 7, 1.9, 'med'],
+  ['N185', 'Chronic kidney disease, stage 5', 'โรคไตเรื้อรังระยะที่ 5', 40, 39000, 6, 1.6, 'med'],
+  ['K922', 'Gastrointestinal haemorrhage, unspecified', 'เลือดออกในทางเดินอาหาร', 35, 31000, 5, 1.4, 'med'],
+  ['J189', 'Pneumonia, unspecified', 'ปอดอักเสบ', 110, 28000, 6, 1.3, 'med'],
+  ['K359', 'Acute appendicitis, unspecified', 'ไส้ติ่งอักเสบเฉียบพลัน', 45, 26000, 3, 1.1, 'surg'],
+  ['O821', 'Delivery by emergency caesarean section', 'ผ่าตัดคลอดฉุกเฉิน', 70, 24000, 3, 0.9, 'surg'],
+  ['J441', 'COPD with acute exacerbation', 'ปอดอุดกั้นเรื้อรังกำเริบ', 50, 22000, 5, 1.0, 'med'],
+  ['E119', 'Type 2 diabetes mellitus without complications', 'เบาหวานชนิดที่ 2', 30, 18000, 4, 0.8, 'med'],
+  ['D649', 'Anaemia, unspecified', 'โลหิตจาง', 25, 14000, 3, 0.7, 'blood'],
+  ['A91', 'Dengue haemorrhagic fever', 'ไข้เลือดออก', 40, 12000, 3, 0.6, 'med'],
+  ['O800', 'Spontaneous vertex delivery', 'คลอดปกติ', 140, 9500, 2, 0.4, 'med'],
+  ['R509', 'Fever, unspecified', 'ไข้ไม่ทราบสาเหตุ', 30, 8000, 2, 0.4, 'med'],
+];
+const DEMO_INC = [
+  ['01', 'ค่าห้องและค่าอาหาร'], ['02', 'ค่าอวัยวะเทียมและอุปกรณ์ในการบำบัดรักษา'], ['03', 'ค่ายาและสารอาหารทางเส้นเลือด (ใน รพ.)'],
+  ['04', 'ค่ายาที่นำไปใช้ต่อที่บ้าน'], ['05', 'ค่าเวชภัณฑ์ที่มิใช่ยา'], ['06', 'ค่าบริการโลหิตและส่วนประกอบของโลหิต'],
+  ['07', 'ค่าตรวจวินิจฉัยทางเทคนิคการแพทย์และพยาธิวิทยา'], ['08', 'ค่าตรวจวินิจฉัยและรักษาทางรังสีวิทยา'], ['09', 'ค่าตรวจวินิจฉัยโดยวิธีพิเศษอื่น ๆ'],
+  ['10', 'ค่าอุปกรณ์ของใช้และเครื่องมือทางการแพทย์'], ['11', 'ค่าทำหัตถการและวิสัญญี'], ['12', 'ค่าบริการทางการพยาบาล'],
+  ['13', 'ค่าบริการทางทันตกรรม'], ['14', 'ค่าบริการทางกายภาพบำบัดและเวชกรรมฟื้นฟู'], ['16', 'ค่าบริการอื่น ๆ'],
+];
+const DEMO_W = {   // น้ำหนักแต่ละหมวด (ตามลำดับ DEMO_INC)
+  chemo: [0, 0, 70, 6, 6, 1, 8, 4, 1, 0, 2, 2, 0, 0, 0], inj: [0, 0, 62, 4, 6, 0, 6, 3, 8, 0, 9, 2, 0, 0, 0],
+  drug: [0, 0, 3, 72, 2, 0, 15, 3, 2, 0, 0, 1, 0, 0, 2], renal: [0, 0, 18, 10, 14, 1, 10, 0, 2, 5, 38, 2, 0, 0, 0],
+  blood: [0, 0, 12, 8, 4, 50, 18, 2, 2, 0, 2, 2, 0, 0, 0], proc: [0, 6, 8, 6, 14, 0, 6, 4, 2, 4, 44, 6, 0, 0, 0],
+  lab: [0, 0, 4, 22, 3, 0, 52, 12, 2, 0, 0, 3, 0, 0, 2], rehab: [0, 0, 2, 30, 2, 0, 6, 16, 0, 0, 0, 2, 0, 42, 0],
+  dent: [0, 0, 2, 6, 6, 0, 0, 6, 0, 0, 0, 0, 80, 0, 0],
+  icu: [18, 2, 30, 1, 10, 6, 12, 6, 3, 4, 3, 5, 0, 0, 0], surg: [10, 8, 18, 3, 12, 3, 8, 8, 2, 6, 18, 4, 0, 0, 0],
+  cath: [6, 34, 14, 3, 8, 1, 6, 4, 8, 6, 8, 2, 0, 0, 0], implant: [10, 40, 12, 3, 8, 3, 5, 6, 1, 3, 7, 2, 0, 0, 0],
+  med: [22, 0, 30, 6, 8, 2, 14, 8, 2, 2, 1, 5, 0, 0, 0],
+};
+function demoEnsure(type, yks) {
+  const base = type === 'opd' ? DEMO_OPD : DEMO_IPD;
+  base.forEach(d => { if (!state.names.has(d[0])) state.names.set(d[0], { e: d[1], t: d[2] }); });
+  const cat3 = { Z51: ['Encounter for other medical care', 'การรักษาอื่น ๆ'], C50: ['Malignant neoplasm of breast', 'มะเร็งเต้านม'], E11: ['Type 2 diabetes mellitus', 'เบาหวานชนิดที่ 2'], N18: ['Chronic kidney disease', 'โรคไตเรื้อรัง'], I25: ['Chronic ischaemic heart disease', 'โรคหัวใจขาดเลือดเรื้อรัง'], H35: ['Other retinal disorders', 'โรคจอประสาทตาอื่น ๆ'], Z49: ['Care involving dialysis', 'การรักษาโดยการฟอกเลือด'], C34: ['Malignant neoplasm of bronchus and lung', 'มะเร็งปอด'], C18: ['Malignant neoplasm of colon', 'มะเร็งลำไส้ใหญ่'], C22: ['Malignant neoplasm of liver', 'มะเร็งตับ'], C91: ['Lymphoid leukaemia', 'มะเร็งเม็ดเลือดขาวชนิดลิมฟอยด์'], Z94: ['Transplanted organ and tissue status', 'ภาวะหลังปลูกถ่ายอวัยวะ'], D61: ['Other aplastic anaemias', 'โรคไขกระดูกฝ่อ'], H25: ['Senile cataract', 'ต้อกระจกในผู้สูงอายุ'], I50: ['Heart failure', 'หัวใจล้มเหลว'], K74: ['Fibrosis and cirrhosis of liver', 'ตับแข็ง'], F20: ['Schizophrenia', 'โรคจิตเภท'], G40: ['Epilepsy', 'โรคลมชัก'], M17: ['Gonarthrosis', 'ข้อเข่าเสื่อม'], E78: ['Disorders of lipoprotein metabolism', 'ไขมันในเลือดผิดปกติ'], D50: ['Iron deficiency anaemia', 'โลหิตจางจากขาดธาตุเหล็ก'], N39: ['Other disorders of urinary system', 'โรคระบบทางเดินปัสสาวะอื่น ๆ'], K29: ['Gastritis and duodenitis', 'กระเพาะอาหารอักเสบ'], R50: ['Fever of other and unknown origin', 'ไข้ไม่ทราบสาเหตุ'], J02: ['Acute pharyngitis', 'คออักเสบเฉียบพลัน'], Z00: ['General examination', 'ตรวจสุขภาพทั่วไป'], Z34: ['Supervision of normal pregnancy', 'ฝากครรภ์ปกติ'], S61: ['Open wound of wrist and hand', 'แผลเปิดที่ข้อมือและมือ'], M54: ['Dorsalgia', 'ปวดหลัง'], K02: ['Dental caries', 'ฟันผุ'], J96: ['Respiratory failure', 'ระบบหายใจล้มเหลว'], P07: ['Disorders related to short gestation and low birth weight', 'ทารกคลอดก่อนกำหนด/น้ำหนักน้อย'], I71: ['Aortic aneurysm and dissection', 'หลอดเลือดแดงใหญ่โป่งพอง/ฉีกเซาะ'], T31: ['Burns classified according to extent', 'แผลไหม้ตามขนาดพื้นที่'], S06: ['Intracranial injury', 'การบาดเจ็บในกะโหลกศีรษะ'], I20: ['Angina pectoris', 'เจ็บหน้าอกจากหัวใจขาดเลือด'], I61: ['Intracerebral haemorrhage', 'เลือดออกในสมอง'], S72: ['Fracture of femur', 'กระดูกต้นขาหัก'], I21: ['Acute myocardial infarction', 'กล้ามเนื้อหัวใจขาดเลือดเฉียบพลัน'], A41: ['Other sepsis', 'ภาวะติดเชื้อในกระแสเลือด'], I63: ['Cerebral infarction', 'สมองขาดเลือด'], K92: ['Other diseases of digestive system', 'โรคทางเดินอาหารอื่น ๆ'], J18: ['Pneumonia, organism unspecified', 'ปอดอักเสบ'], K35: ['Acute appendicitis', 'ไส้ติ่งอักเสบเฉียบพลัน'], O82: ['Single delivery by caesarean section', 'คลอดโดยการผ่าตัด'], J44: ['Other chronic obstructive pulmonary disease', 'ปอดอุดกั้นเรื้อรัง'], D64: ['Other anaemias', 'โลหิตจางอื่น ๆ'], A91: ['Dengue haemorrhagic fever', 'ไข้เลือดออก'], O80: ['Single spontaneous delivery', 'คลอดปกติ'], I48: ['Atrial fibrillation and flutter', 'หัวใจห้องบนเต้นผิดจังหวะ'], I10: ['Essential (primary) hypertension', 'ความดันโลหิตสูง'], C56: ['Malignant neoplasm of ovary', 'มะเร็งรังไข่'], C61: ['Malignant neoplasm of prostate', 'มะเร็งต่อมลูกหมาก'], B24: ['Unspecified HIV disease', 'โรคติดเชื้อเอชไอวี'], J00: ['Acute nasopharyngitis [common cold]', 'ไข้หวัด'] };
+  Object.entries(cat3).forEach(([k, [e, t]]) => { if (!state.names.has(k)) state.names.set(k, { e, t }); });
+  state.ipdLos = true; state.ipdRw = 'adjrw';
+  state.incNames = new Map(DEMO_INC);
+  const prof = new Map(base.map(d => [d[0], d[d.length - 1]]));
+  yks.forEach(yk => monthsOf(yk).forEach(mo => {
+    const key = `${type}|${mo.ym}`;
+    if (state.mon.has(key)) return;
+    const r = rng(type + mo.ym), yrs = (Number(mo.ym.slice(0, 4)) - 2024) + Number(mo.ym.slice(5)) / 12;
+    const rows = [];
+    base.forEach(d => {
+      const season = d[0].startsWith('A9') ? (mo.m >= 6 && mo.m <= 9 ? 2.2 : 0.4) : 1;
+      let n = d[3] * season * (0.85 + 0.3 * r());
+      n = n < 1 ? (r() < n ? 1 : 0) : Math.round(n);
+      if (!n) return;
+      const avg = d[4] * (1 + 0.055 * yrs) * (0.88 + 0.24 * r());
+      const np = n - Math.round(n * 0.03 * r());
+      if (type === 'opd') rows.push([d[0], n, np, Math.round(n * avg * 100) / 100, Math.round(avg * (1.8 + 2.5 * r())), 0, 0]);
+      else rows.push([d[0], n, np, Math.round(n * avg * 100) / 100, Math.round(avg * (2 + 3 * r())), Math.round(n * d[5] * (0.8 + 0.4 * r())), n * d[6] * (0.9 + 0.2 * r())]);
+    });
+    // รหัสค่าใช้จ่ายต่ำจำนวนมาก + pdx ว่าง
+    for (let i = 0; i < 60; i++) {
+      const n = Math.round((type === 'opd' ? 120 : 6) * r()) + 1;
+      const avg = (type === 'opd' ? 350 : 6000) * (0.5 + r());
+      rows.push([`R${String(10 + i).padStart(2, '0')}${i % 10}`, n, n, n * avg, avg * 2, type === 'ipd' ? n * 3 : 0, type === 'ipd' ? n * 0.6 : 0]);
+    }
+    rows.push(['', Math.round((type === 'opd' ? 180 : 3) * (0.5 + r())), 0, 0, 0, 0, 0]);
+    state.mon.set(key, rows);
+    // แยกหมวดค่าใช้จ่ายตามรูปแบบของแต่ละโรค (DEMO_W) เหมือนผลที่ได้จาก opitemrece
+    const e = brkEntry(type, mo.ym);
+    rows.forEach(row => {
+      if (!row[0]) return;
+      const w = DEMO_W[prof.get(row[0]) || (type === 'opd' ? 'drug' : 'med')], tw = w.reduce((t, x) => t + x, 0);
+      const m = new Map();
+      DEMO_INC.forEach(([g], i) => { if (w[i]) m.set(g, Math.round(row[3] * 0.985 * w[i] / tw * (0.85 + 0.3 * r()) * 100) / 100); });
+      e.by.set(row[0], m); e.got.add(row[0]);
+    });
+    state.brkSeen.add(key);
+  }));
+  // โรคที่ไม่มีในเดือนนั้น = ยอด 0 (ไม่ใช่รอดึง) — แบบเดียวกับที่ doEnsureBreakdown ทำกับข้อมูลจริง
+  const codes = new Set();
+  state.mon.forEach((rows, k) => { if (k.startsWith(type + '|')) rows.forEach(r => { if (r[0]) codes.add(r[0]); }); });
+  state.brkM.forEach((e, k) => { if (k.startsWith(type + '|')) codes.forEach(c => e.got.add(c)); });
+  // จำนวนคน: สัดส่วนจากรายการตั้งต้น
+  yks.forEach(yk => ['full', 'cat3'].forEach(grp => {
+    const pk = `${type}|${yk}|${grp}`;
+    if (state.per.has(pk)) return;
+    const by = new Map(); let tot = 0;
+    monthsOf(yk).forEach(mo => (state.mon.get(`${type}|${mo.ym}`) || []).forEach(r => { const c = normCode(r[0]); if (!c) return; const k = grp === 'cat3' ? c.slice(0, 3) : c; by.set(k, (by.get(k) || 0) + r[1]); }));
+    const ratio = new Map(base.map(d => [d[0], type === 'opd' ? d[5] : 0.88]));
+    by.forEach((n, k) => {
+      const rr = ratio.get(k) ?? [...ratio].find(([c]) => c.startsWith(k))?.[1] ?? 0.8;
+      // ผู้ป่วยมาหลายเดือน → จำนวนคนทั้งปีน้อยกว่าผลรวมรายเดือน
+      const p = Math.max(1, Math.round(n * rr * (type === 'opd' ? 1 : 1) * (grp === 'cat3' ? 0.97 : 1)));
+      by.set(k, Math.min(p, n)); tot += Math.min(p, n);
+    });
+    state.per.set(pk, { by, tot: Math.round(tot * 0.82), approx: false });
+  }));
+}
+function startDemo() {
+  if (state.db !== 'demo') { state.mon.clear(); state.per.clear(); state.names.clear(); state.brkM.clear(); state.brkSeen.clear(); state.brkErr = ''; }
+  state.demo = true; state.conn = null; state.db = 'demo'; state.engine = 'ข้อมูลจำลอง';
+  gmapLoad();
+  state.loadedAt = new Date();
+  if ($('dlgConn').open) $('dlgConn').close();
+  $('hdrSub').textContent = 'ข้อมูลจำลอง — ไม่ได้เชื่อมต่อฐานข้อมูลจริง';
+  setStatus('warn', 'ข้อมูลจำลอง');
+  load();
+}
+
+// ============================================================ ตัวเลือก + เริ่มทำงาน
+function loadOpt() {
+  try {
+    const s = JSON.parse(lsGet(LS_OPT) || 'null');
+    if (!s || typeof s !== 'object') return;
+    const o = state.opt;
+    if (['opd', 'ipd'].includes(s.type)) o.type = s.type;
+    if (['fy', 'cy'].includes(s.ym)) o.ym = s.ym;
+    if (['avg', 'pp', 'sum'].includes(s.metric)) o.metric = s.metric;
+    if (['full', 'cat3'].includes(s.grp)) o.grp = s.grp;
+    if (s.min && typeof s.min === 'object') ['opd', 'ipd'].forEach(t => { const n = Math.round(Number(s.min[t])); if (n >= 1) o.min[t] = n; });
+    o.exZero = !!s.exZero; o.exZ = !!s.exZ;
+    // ปีเริ่มต้นตามโจทย์ 2568/2569 — เก็บไว้เฉพาะเมื่อผู้ใช้เปลี่ยนเอง
+    if (s.yrsSet && Number(s.ya) > 2500 && Number(s.yb) > 2500) { o.ya = Number(s.ya); o.yb = Number(s.yb); o.yrsSet = true; }
+  } catch {}
+}
+const saveOpt = () => lsSet(LS_OPT, JSON.stringify(state.opt));
+function setOpt(patch, reload) {
+  Object.assign(state.opt, patch); saveOpt();
+  if (reload) load(); else render();
+}
+function applyTheme(t) {
+  const theme = t === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme; lsSet(LS_THEME, theme);
+  $('themeIc').setAttribute('href', theme === 'dark' ? '#i-sun' : '#i-moon');
+  if ($('dlgDet').open && state.det && state.view) drawDetail(state.view, state.det);
+}
+function segWire(id, fn) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) fn(b.dataset.v); });
+}
+function init() {
+  applyTheme(lsGet(LS_THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  loadOpt(); syncControls();
+
+  segWire('segType', v => { if (v !== state.opt.type) { state.sortT = {}; setOpt({ type: v }, true); } });
+  segWire('segYm', v => { if (v === state.opt.ym) return; const d = v === 'fy' ? { ya: 2568, yb: 2569 } : { ya: curBE() - 1, yb: curBE() }; if (state.opt.yrsSet) { d.ya = state.opt.ya; d.yb = state.opt.yb; } setOpt({ ym: v, ...d }, true); });
+  segWire('segMetric', v => setOpt({ metric: v }, false));
+  segWire('segGrp', v => { if (v !== state.opt.grp) setOpt({ grp: v }, true); });
+  ['ya', 'yb'].forEach(id => $(id).addEventListener('change', () => setOpt({ [id]: Number($(id).value), yrsSet: true }, true)));
+  let tMin = 0;
+  $('minN').addEventListener('input', () => {
+    clearTimeout(tMin);
+    tMin = setTimeout(() => {
+      const n = Math.round(Number($('minN').value));
+      if (n >= 1) { state.opt.min[state.opt.type] = n; saveOpt(); render(); refreshExtras(); }
+    }, 250);
+  });
+  $('exZero').addEventListener('change', () => setOpt({ exZero: $('exZero').checked }, false));
+  $('exZ').addEventListener('change', () => setOpt({ exZ: $('exZ').checked }, false));
+  // ชื่อโรค + หมวดค่าใช้จ่ายของรายการใหม่ที่ขึ้นมาหลังเปลี่ยนเกณฑ์
+  ['segMetric', 'exZero', 'exZ'].forEach(id => $(id).addEventListener(id === 'segMetric' ? 'click' : 'change', () => refreshExtras()));
+
+  $('btnRefresh').addEventListener('click', () => load(true));
+  $('btnRetry').addEventListener('click', () => load(false));
+  $('btnCsv').addEventListener('click', exportCsv);
+  $('btnPrint').addEventListener('click', () => window.print());
+  $('btnSid').addEventListener('click', () => showConn('เชื่อมต่อ BMS Session', 'วาง BMS session ID จาก HOSxP (ข้อมูลของฐานเดิมที่ดึงไว้แล้วจะถูกใช้ซ้ำ)'));
+  $('btnTheme').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  // แถวอันดับ: กดเพื่อดูรายละเอียด, ชี้ค้างเพื่อเน้นรหัสเดียวกันอีกปี
+  ['panelA', 'panelB'].forEach(id => {
+    const el = $(id);
+    el.addEventListener('click', e => { const b = e.target.closest('.rk'); if (b) openDetail(b.dataset.k); });
+    el.addEventListener('pointerover', e => {
+      const b = e.target.closest('.rk'), k = b ? b.dataset.k : '';
+      document.querySelectorAll('.rk.hl').forEach(x => { if (x.dataset.k !== k) x.classList.remove('hl'); });
+      if (k) document.querySelectorAll(`.rk[data-k="${CSS.escape(k)}"]`).forEach(x => x.classList.add('hl'));
+    });
+    el.addEventListener('pointerleave', () => document.querySelectorAll('.rk.hl').forEach(x => x.classList.remove('hl')));
+  });
+  // ตารางรายปี: กด/Enter ที่แถวเพื่อดูรายละเอียด
+  const tables = $('tables');
+  tables.addEventListener('click', e => { const tr = e.target.closest('tbody tr[data-k]'); if (tr) openDetail(tr.dataset.k); });
+  tables.addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tbody tr[data-k]'); if (tr) openDetail(tr.dataset.k); } });
+  // เรียงตาราง: invoker commands (command="--sort") + click สำรองสำหรับเบราว์เซอร์รุ่นเก่า
+  // event "command" ไม่ bubble — ดักที่ capture phase ของกล่องที่ครอบตารางทั้งสอง
+  const hasCmd = 'commandForElement' in HTMLButtonElement.prototype;
+  tables.addEventListener('command', e => { if (e.command === '--sort' && e.source) sortTable(e.source); }, true);
+  if (!hasCmd) tables.addEventListener('click', e => { const b = e.target.closest('button[command="--sort"]'); if (b) sortTable(b); });
+
+  // หมวดค่าใช้จ่าย
+  $('btnGrp').addEventListener('click', openGrp);
+  $('grpSave').addEventListener('click', saveGrp);
+  $('grpReset').addEventListener('click', () => drawGrp(true));
+  $('dlgGrp').querySelector('[data-close]').addEventListener('click', () => $('dlgGrp').close());
+  $('dlgGrp').addEventListener('click', e => { if (e.target === $('dlgGrp')) $('dlgGrp').close(); });
+
+  $('detClose').addEventListener('click', () => $('dlgDet').close());
+  $('dlgDet').addEventListener('click', e => { if (e.target === $('dlgDet')) $('dlgDet').close(); });
+  $('dlgDet').addEventListener('close', () => { state.det = null; });
+  $('fConn').addEventListener('submit', e => { const s = $('sid').value.trim(); if (!s) { e.preventDefault(); return; } connect(s); });
+  $('btnDemo').addEventListener('click', () => startDemo());
+
+  const qs = new URLSearchParams(location.search);
+  state.mkt = qs.get('marketplace-token') || qs.get('marketplace_token') || '';
+  const urlSid = qs.get(SID_PARAM) || qs.get('bms_session_id') || '';
+  if (urlSid) {            // ไม่ทิ้ง session ID ค้างไว้ในแถบที่อยู่
+    qs.delete(SID_PARAM); qs.delete('bms_session_id');
+    history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : ''));
+  }
+  const qt = qs.get('type'); if (qt === 'opd' || qt === 'ipd') state.opt.type = qt;
+  render();
+  if (qs.get('demo') === '1') return startDemo();
+  const sid = urlSid || lsGet(LS_SID);
+  if (sid) connect(sid); else showConn('เชื่อมต่อ BMS Session', 'วาง BMS session ID จาก HOSxP เพื่อดึงข้อมูลค่าบริการตามรหัสวินิจฉัยหลัก');
+}
+init();
+</script>
+</body>
+</html>
